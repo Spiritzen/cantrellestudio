@@ -22,6 +22,7 @@ import ServiceMotion from "../components/services/ServiceMotion.astro";
 import RelatedCaseStudy from "../components/relations/RelatedCaseStudy.astro";
 import { mydashserv } from "../data/serviceProofs";
 import { projectMedia } from "../data/projectMedia";
+import { externalProjectMedia } from "../data/externalProjectMedia";
 import { withBase } from "../utils/paths";
 import { caseStudyContent } from "../data/caseStudyContent";
 import { getProofsForService } from "../data/serviceCaseStudyMap";
@@ -119,15 +120,42 @@ const solutionFamilies: { label: string; technical?: string }[] = [
       </Container>
     </section>
 
-    <section class="service-page__section service-page__section--soft apps-problems-section" aria-labelledby="apps-problems-title">
-      <!-- Micro-sprint "filaments/points animés" — même motif de points
-           animés que derrière Expertises/Capacités sur la Home, composant
-           réutilisé TEL QUEL (ExpertiseDotWave.astro + expertise-dot-wave.
-           css, déjà conçu pour plusieurs hôtes, aucun nom de section codé
-           en dur côté JS). Stacking (position/isolation/z-index) ajouté
-           pour ces 2 nouveaux hôtes dans expertise-dot-wave.css — la Home
-           n'est pas touchée. -->
+    <section class="service-page__section service-page__section--soft apps-proofs-section" aria-labelledby="apps-proofs-title">
       <ExpertiseDotWave />
+      <Container>
+        <SectionHeading
+          id="apps-proofs-title"
+          eyebrow="Quelques réalisations"
+          title="Des applications métier et SaaS déjà construites."
+        />
+        <div class="related-case-study-pair">
+          {appsProofs.map((proof) => (
+            <RelatedCaseStudy
+              role={proof.role}
+              title={proof.projectSlug === "sereno" ? "Sereno" : "AgencyOS"}
+              category="Application métier / SaaS"
+              angle={proof.angle}
+              capabilities={caseStudyContent[proof.projectSlug].proves.slice(0, 3)}
+              image={projectMedia[proof.projectSlug].primary}
+              imageAlt={projectMedia[proof.projectSlug].primaryAlt}
+              href={`/realisations/${proof.projectSlug}/`}
+            />
+          ))}
+        </div>
+        <p class="service-architecture__note">Une autre logique métier a aussi été travaillée :</p>
+        <div class="service-proofs-grid">
+          <ServiceProofCard
+            title={mydashserv.title}
+            description={mydashserv.angle}
+            facts={mydashserv.facts}
+            image={externalProjectMedia.mydashserv.image}
+            imageAlt={externalProjectMedia.mydashserv.alt}
+          />
+        </div>
+      </Container>
+    </section>
+
+    <section class="service-page__section apps-problems-section" aria-labelledby="apps-problems-title">
       <Container>
         <!-- Micro-change "mot-clé projet" — même mécanisme que le slot
              `intro` déjà utilisé sur la Home (index.astro, Expertises) :
@@ -178,7 +206,8 @@ const solutionFamilies: { label: string; technical?: string }[] = [
       </Container>
     </section>
 
-    <section class="service-page__section apps-architecture-section" aria-labelledby="apps-architecture-title">
+    <section class="service-page__section service-page__section--soft apps-architecture-section" aria-labelledby="apps-architecture-title">
+      <ExpertiseDotWave />
       <!-- Micro-sprint "backgrounds Ember sections" — même langage visuel
            que le Hero (glow Ember translucide, PageFilaments visible au
            travers, voir services.css .apps-architecture-section). -->
@@ -199,34 +228,6 @@ const solutionFamilies: { label: string; technical?: string }[] = [
           Chaque étape de ce parcours nourrit la suivante : la stack technique arrive en dernier, une fois le besoin
           compris.
         </p>
-      </Container>
-    </section>
-
-    <section class="service-page__section service-page__section--soft" aria-labelledby="apps-proofs-title">
-      <Container>
-        <SectionHeading
-          id="apps-proofs-title"
-          eyebrow="Preuves"
-          title="Des applications métier et SaaS déjà construites."
-        />
-        <div class="related-case-study-pair">
-          {appsProofs.map((proof) => (
-            <RelatedCaseStudy
-              role={proof.role}
-              title={proof.projectSlug === "sereno" ? "Sereno" : "AgencyOS"}
-              category="Application métier / SaaS"
-              angle={proof.angle}
-              capabilities={caseStudyContent[proof.projectSlug].proves.slice(0, 3)}
-              image={projectMedia[proof.projectSlug].primary}
-              imageAlt={projectMedia[proof.projectSlug].primaryAlt}
-              href={`/realisations/${proof.projectSlug}/`}
-            />
-          ))}
-        </div>
-        <p class="service-architecture__note">Une autre logique métier a aussi été travaillée :</p>
-        <div class="service-proofs-grid">
-          <ServiceProofCard title={mydashserv.title} description={mydashserv.angle} facts={mydashserv.facts} />
-        </div>
       </Container>
     </section>
 

@@ -140,11 +140,11 @@ export const projectMedia: Record<string, ProjectMedia> = {
   },
   "belkhir-depannage": {
     primary: belkhirHero,
-    primaryAlt: "Hero de la maquette Belkhir Dépannage",
+    primaryAlt: "Hero du site Belkhir Dépannage",
     secondary: belkhirUrgences,
-    secondaryAlt: "Parcours de sélection d'une urgence sur la maquette Belkhir Dépannage",
+    secondaryAlt: "Parcours de sélection d'une urgence sur le site Belkhir Dépannage",
     ogImage: "/og/belkhir-depannage-og.png",
-    ogImageAlt: "Belkhir Dépannage — étude de refonte web, Cantrelle Studio",
+    ogImageAlt: "Belkhir Dépannage — refonte de site web, Cantrelle Studio",
     gallery: [
       {
         image: belkhirHero,

@@ -265,11 +265,11 @@
         reveal([foundationsConclusion], OFFSET.title, { scrollTrigger: { trigger: foundationsConclusion } });
       }
 
-      // Preuves — 3 cartes INDIVIDUELLEMENT (offset carte 24px), scopées à
+      // Preuves — 7 cartes (Belkhir + 6 démos) INDIVIDUELLEMENT (offset carte 24px), scopées à
       // la grille de preuves. Hover/focus/liens externes/captures : jamais
       // touchés (aucune règle sur `.sites-proof-card__media`/`__img`, seule
       // la carte entière opacity/transform, `clearProps` en fin de tween).
-      const proofsGrid = sitesRoot.querySelector(".sites-proofs-grid");
+      const proofsGrid = sitesRoot.querySelector(".sites-proofs-gallery");
       const proofCards = proofsGrid ? proofsGrid.querySelectorAll('[data-motion="proof"]') : [];
       if (proofsGrid && proofCards.length > 0) {
         reveal(proofCards, OFFSET.card, { scrollTrigger: { trigger: proofsGrid } });

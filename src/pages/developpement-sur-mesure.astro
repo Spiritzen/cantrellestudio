@@ -351,8 +351,18 @@ const principles = [
       </Container>
     </section>
 
-    <section class="service-page__section service-page__section--soft custom-existing-section" aria-labelledby="custom-existing-title">
+    <section class="service-page__section service-page__section--soft custom-proofs-section" aria-labelledby="custom-proofs-title">
       <ExpertiseDotWave />
+      <Container>
+        <SectionHeading id="custom-proofs-title" eyebrow="Nos créations" title="Des besoins atypiques, déjà travaillés." />
+        <CustomProofs featured={proofsFeatured} secondary={proofsSecondary} />
+        <p class="service-architecture__note">
+          D'autres projets sont présentés dans les <a href={withBase("/realisations/")}>réalisations</a>.
+        </p>
+      </Container>
+    </section>
+
+    <section class="service-page__section custom-existing-section" aria-labelledby="custom-existing-title">
       <Container>
         <SectionHeading
           id="custom-existing-title"
@@ -364,7 +374,8 @@ const principles = [
       </Container>
     </section>
 
-    <section class="service-page__section custom-usecases-section" aria-labelledby="custom-usecases-title">
+    <section class="service-page__section service-page__section--soft custom-usecases-section" aria-labelledby="custom-usecases-title">
+      <ExpertiseDotWave />
       <Container>
         <SectionHeading
           id="custom-usecases-title"
@@ -373,17 +384,6 @@ const principles = [
           intro="Découvrez comment un développement sur mesure peut répondre à des situations concrètes, en s'adaptant à vos outils et à votre façon de travailler."
         />
         <CustomUseCases items={useCaseItems} />
-      </Container>
-    </section>
-
-    <section class="service-page__section service-page__section--soft custom-proofs-section" aria-labelledby="custom-proofs-title">
-      <ExpertiseDotWave />
-      <Container>
-        <SectionHeading id="custom-proofs-title" eyebrow="Preuves" title="Des besoins atypiques, déjà travaillés." />
-        <CustomProofs featured={proofsFeatured} secondary={proofsSecondary} />
-        <p class="service-architecture__note">
-          D'autres projets sont présentés dans les <a href={withBase("/realisations/")}>réalisations</a>.
-        </p>
       </Container>
     </section>
 

@@ -133,9 +133,9 @@ export const agencyos: CaseStudyContent = {
 
 export const belkhir: CaseStudyContent = {
   eyebrow: "Site professionnel",
-  statusLabel: "Projet de refonte pour un client réel, actuellement en validation — non indexé, formulaire pas encore branché",
+  statusLabel: "Projet client · En ligne",
   heroSummary:
-    "Maquette multi-pages d'un site de dépannage d'urgence, pensée pour l'urgence, le mobile et le référencement local.",
+    "Site professionnel multi-pages de dépannage d'urgence, en ligne pour un client, pensé pour l'urgence, le mobile et le référencement local.",
   stackShort: ["Astro 7", "TypeScript strict", "CSS natif"],
   problemTitle: "Un service d'urgence ne laisse pas le temps de chercher",
   problemBody: [
@@ -151,13 +151,13 @@ export const belkhir: CaseStudyContent = {
     { name: "CSS natif", role: "Direction artistique propre au projet, sans dépendance de style lourde." },
   ],
   outcomeAchieved: [
-    "Maquette multi-pages structurée (accueil, 5 pages métiers, zones d'intervention)",
+    "Site multi-pages structuré (accueil, 5 pages métiers, zones d'intervention)",
     "Navigation mobile accessible",
     "CTA d'appel et de devis toujours visibles",
     "Vérification de zone d'intervention (recherche locale, sans envoi de données)",
     "Base SEO technique (title, meta, structure sémantique)",
   ],
-  outcomeNext: ["Validation finale par le client", "Branchement réel de l'envoi du formulaire de devis", "Indexation du site"],
+  outcomeNext: ["Suivi de l'indexation du site"],
   proves: [
     "Architecture de contenu SEO",
     "Hiérarchie de l'urgence",

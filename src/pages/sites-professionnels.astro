@@ -1,9 +1,9 @@
 ---
 // Sites professionnels — CS-S9. Landing commerciale + SEO on-page.
 // Remplace le contenu provisoire CS-S0. Belkhir Dépannage est réutilisé
-// depuis la Content Collection `realisations` (jamais réinventé, toujours
-// présenté comme une maquette de refonte — jamais comme un site en
-// production). Vélocéan est cité uniquement comme démonstrateur (aucune
+// depuis la Content Collection `realisations` (jamais réinventé ; projet
+// client en ligne depuis CS-R02-03, les autres créations restent des
+// maquettes de démonstration). Vélocéan est cité uniquement comme démonstrateur (aucune
 // nouvelle étude de cas créée). Signature visuelle de cette page (prompt
 // §31) : page / contenu / visibilité / conversion — triptyque être
 // trouvé / compris / contacté.
@@ -22,9 +22,14 @@ import ServiceCta from "../components/services/ServiceCta.astro";
 import ServiceMotion from "../components/services/ServiceMotion.astro";
 import { withBase } from "../utils/paths";
 import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import belkhirHero from "../assets/projects/site-professionnelle/belkhir-hero.webp";
 import beautyLaiDesktop from "../assets/projects/site-professionnelle/beauty-lai-desktop.webp";
 import nolyaDesktop from "../assets/projects/site-professionnelle/nolya-desktop.webp";
+import lefebvreDesktop from "../assets/projects/site-professionnelle/lefebvre.webp";
+import h2eauDesktop from "../assets/projects/site-professionnelle/h2eau.webp";
+import merlinVincentDesktop from "../assets/projects/site-professionnelle/MerlinVincent.webp";
+import mccTrigallezDesktop from "../assets/projects/site-professionnelle/MCCTrigallez.webp";
 import "../styles/services.css";
 
 // Micro-sprint "Positionnement interactif" (PROMPT_CLAUDE_CODE_SITES_PRO_
@@ -316,46 +321,89 @@ const foundationCards = [
 // prompt) ; labels "ÉTUDE DE CAS"/"MAQUETTE DE DÉMONSTRATION" passés en
 // Ember (voir services.css). Données `proofCards` inchangées (même
 // contenu éditorial, mêmes href).
-const proofCards = [
+// Micro-sprint "Galerie de preuves V2" (PROMPT_CLAUDE_CODE_CS_GALERIE_
+// PREUVES_V2) — Preuves passe à SEPT projets : Belkhir (réalisation
+// dominante, deux liens frères distincts : site + étude de cas) puis SIX
+// démonstrations, chacune un lien <a> unique et entièrement cliquable, rendues
+// par boucle depuis `demoCards`. Les activités des 4 nouvelles vitrines ont
+// été confirmées sur leur contenu réel (title/description/H1 de chaque
+// site) ; aucune métrique, note ou garantie n'est inventée. Beauty Laï et
+// Nolya Café reprennent la substance du texte précédent, condensée.
+const belkhirCard = {
+  label: "Projet client · En ligne",
+  title: "Belkhir Dépannage",
+  description:
+    "Une vitrine consacrée au dépannage d'urgence, avec des pages par métier, un parcours mobile et des moyens de contact adaptés aux situations urgentes.",
+  keywords: "Architecture de contenu · Visibilité locale · Parcours de contact",
+  demoHref: "https://belkhir-depannage-hdf.fr/",
+  demoLabel: "Voir le site en ligne Belkhir Dépannage (s'ouvre dans un nouvel onglet)",
+  caseHref: "/realisations/belkhir-depannage/",
+  image: belkhirHero,
+  imageAlt: "Capture de la page d'accueil du site Belkhir Dépannage",
+};
+
+interface DemoCard {
+  id: string;
+  title: string;
+  activity: string;
+  description: string;
+  href: string;
+  image: ImageMetadata;
+  imageAlt: string;
+}
+
+const demoCards: DemoCard[] = [
   {
-    id: "belkhir",
-    role: "primary",
-    label: "Étude de cas",
-    title: "Belkhir Dépannage",
-    description:
-      "Une vitrine consacrée au dépannage d'urgence, avec des pages par métier, un parcours mobile et des moyens de contact adaptés aux situations urgentes.",
-    keywords: "Architecture de contenu · Visibilité locale · Parcours de contact",
-    demoHref: "https://spiritzen.github.io/belkhir-depannage/",
-    demoLabel: "Voir la maquette Belkhir Dépannage",
-    caseHref: "/realisations/belkhir-depannage/",
-    image: belkhirHero,
-    imageAlt: "Capture de la page d'accueil de la maquette Belkhir Dépannage",
+    id: "lefebvre",
+    title: "Lefebvre",
+    activity: "Plomberie, chauffage et ramonage",
+    description: "Une vitrine de proximité qui oriente chaque besoin vers le bon service, de la fuite au ramonage.",
+    href: "https://spiritzen.github.io/lefebvrevincent/",
+    image: lefebvreDesktop,
+    imageAlt: "Capture de la page d'accueil de la maquette Lefebvre",
+  },
+  {
+    id: "h2eau",
+    title: "H2eau",
+    activity: "Plomberie et recherche de fuite",
+    description: "Un parcours centré sur l'urgence : repérer le symptôme, comprendre l'intervention, contacter vite.",
+    href: "https://spiritzen.github.io/H2eau/",
+    image: h2eauDesktop,
+    imageAlt: "Capture de la page d'accueil de la maquette H2eau",
+  },
+  {
+    id: "merlin-vincent",
+    title: "Merlin Vincent",
+    activity: "Plomberie et chauffage",
+    description: "Une présentation claire d'un artisan polyvalent, pour passer du besoin à la demande de contact.",
+    href: "https://spiritzen.github.io/MerlinVincent/",
+    image: merlinVincentDesktop,
+    imageAlt: "Capture de la page d'accueil de la maquette Merlin Vincent",
+  },
+  {
+    id: "mcc-trigallez",
+    title: "MCC Trigallez",
+    activity: "Pompe à chaleur, climatisation et chauffage",
+    description: "Une vitrine technique rendue lisible, qui rassure sur l'expertise et facilite la prise de contact.",
+    href: "https://spiritzen.github.io/mcctrigallez/",
+    image: mccTrigallezDesktop,
+    imageAlt: "Capture de la page d'accueil de la maquette MCC Trigallez",
   },
   {
     id: "beauty-lai",
-    role: "secondary",
-    label: "Maquette de démonstration",
     title: "Beauty Laï",
-    description:
-      "Une vitrine élégante pour présenter l'institut, ses prestations et ses tarifs, puis accompagner les visiteurs vers la réservation sur Planity.",
-    keywords: "Identité visuelle · Présentation des soins · Réservation",
-    demoHref: "https://spiritzen.github.io/beauty-lai/",
-    demoLabel: "Voir la maquette Beauty Laï",
-    caseHref: null,
+    activity: "Institut de beauté",
+    description: "Une vitrine élégante pour présenter les soins et les tarifs, puis mener vers la réservation sur Planity.",
+    href: "https://spiritzen.github.io/beauty-lai/",
     image: beautyLaiDesktop,
-    imageAlt: "Capture de la page d'accueil de la maquette Beauty Laï",
+    imageAlt: "Capture de la maquette Beauty Laï : section « Un moment pour vous » avec photos de l'institut",
   },
   {
     id: "nolya",
-    role: "secondary",
-    label: "Maquette de démonstration",
     title: "Nolya Café",
-    description:
-      "Une vitrine chaleureuse pour faire découvrir le lieu, consulter sa carte et retrouver ses horaires et informations pratiques.",
-    keywords: "Expérience visuelle · Carte interactive · Parcours client",
-    demoHref: "https://spiritzen.github.io/nolya/",
-    demoLabel: "Voir la maquette Nolya Café",
-    caseHref: null,
+    activity: "Café",
+    description: "Une vitrine chaleureuse pour découvrir le lieu, consulter la carte et retrouver horaires et infos pratiques.",
+    href: "https://spiritzen.github.io/nolya/",
     image: nolyaDesktop,
     imageAlt: "Capture de la page d'accueil de la maquette Nolya Café",
   },
@@ -422,16 +470,100 @@ const proofCards = [
       </Container>
     </section>
 
-    <section class="service-page__section service-page__section--soft sites-positioning-section" aria-labelledby="sites-positioning-title">
-      <!-- Micro-sprint "DotWave local" — même motif de points animés que
-           derrière Expertises/Capacités (Home) et "Le point de départ"/
-           "Stack" (Applications métier & SaaS), composant réutilisé TEL
-           QUEL (ExpertiseDotWave.astro + expertise-dot-wave.css, déjà
-           conçu pour plusieurs hôtes, aucun nom de section codé en dur
-           côté JS). Stacking (position/isolation/z-index) ajouté ICI,
-           scopé .service-page--sites, dans services.css — le composant et
-           son CSS partagé (expertise-dot-wave.css) ne sont pas modifiés. -->
+    <section class="service-page__section service-page__section--soft sites-proofs-section" aria-labelledby="sites-proofs-title">
       <ExpertiseDotWave />
+      <Container>
+        <SectionHeading
+          id="sites-proofs-title"
+          eyebrow="Nos créations"
+          title="Des expériences numériques pensées pour chaque métier."
+          intro="Des univers différents, des identités uniques. Découvrez quelques-unes des créations de Cantrelle Studio."
+        />
+        <div class="sites-proofs-gallery">
+          <article class="sites-proof-card sites-proof-card--belkhir" data-motion="proof">
+            <span class="sites-proof-card__label">{belkhirCard.label}</span>
+            <div class="sites-proof-card__body">
+              <a class="sites-proof-card__media" href={belkhirCard.demoHref} target="_blank" rel="noopener noreferrer" aria-label={belkhirCard.demoLabel}>
+                <Picture
+                  src={belkhirCard.image}
+                  alt={belkhirCard.imageAlt}
+                  formats={["avif", "webp"]}
+                  fallbackFormat="webp"
+                  widths={[320, 640, 900, 1238, 1600, 1902]}
+                  sizes="(min-width: 1320px) 1238px, calc(100vw - 5rem)"
+                  loading="lazy"
+                  decoding="async"
+                  class="sites-proof-card__img"
+                />
+              </a>
+              <div class="sites-proof-card__content">
+                <h3 class="sites-proof-card__title">
+                  <a class="sites-proof-card__title-link" href={belkhirCard.demoHref} target="_blank" rel="noopener noreferrer" aria-label={belkhirCard.demoLabel}>{belkhirCard.title}</a>
+                  <a class="sites-proof-card__demo-link" href={belkhirCard.demoHref} target="_blank" rel="noopener noreferrer" aria-label={belkhirCard.demoLabel}>
+                    Voir le site en ligne <span aria-hidden="true">↗</span>
+                  </a>
+                </h3>
+                <p class="sites-proof-card__description">{belkhirCard.description}</p>
+                <p class="sites-proof-card__keywords">{belkhirCard.keywords}</p>
+                <a class="sites-proof-card__case-link" href={withBase(belkhirCard.caseHref)}>
+                  Voir l'étude de cas {belkhirCard.title} <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <div class="sites-demo-grid">
+            {demoCards.map((card) => (
+              <article class="sites-demo-item" data-motion="proof">
+                <a
+                  class="sites-demo-card"
+                  href={card.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-labelledby={`demo-${card.id}-title demo-${card.id}-sr`}
+                  aria-describedby={`demo-${card.id}-desc`}
+                >
+                  <span class="sites-demo-card__media">
+                    <Picture
+                      src={card.image}
+                      alt={card.imageAlt}
+                      formats={["avif", "webp"]}
+                      fallbackFormat="webp"
+                      widths={[320, 480, 640, 800]}
+                      sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, calc(100vw - 4rem)"
+                      loading="lazy"
+                      decoding="async"
+                      class="sites-demo-card__img"
+                    />
+                    <span class="sites-demo-card__overlay" aria-hidden="true">Découvrir le site ↗</span>
+                  </span>
+                  <span class="sites-demo-card__body">
+                    <span class="sites-demo-card__badge">Maquette de démonstration</span>
+                    <h3 class="sites-demo-card__title" id={`demo-${card.id}-title`}>
+                      {card.title}
+                      <span class="sites-demo-card__arrow" aria-hidden="true">↗</span>
+                    </h3>
+                    <span class="sites-demo-card__activity">{card.activity}</span>
+                    <span class="sites-demo-card__description" id={`demo-${card.id}-desc`}>{card.description}</span>
+                    <span class="sites-demo-card__sr" id={`demo-${card.id}-sr`}>— maquette de démonstration, s'ouvre dans un nouvel onglet</span>
+                  </span>
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div class="sites-proofs-cta" data-motion="block">
+          <p class="sites-proofs-cta__eyebrow">Votre prochain projet</p>
+          <h3 class="sites-proofs-cta__title">Et si le prochain site était le vôtre ?</h3>
+          <p class="sites-proofs-cta__text">Une identité propre à votre activité, une expérience soignée et un site conçu pour transformer vos visiteurs en clients.</p>
+          <ActionLink href="/contact/" variant="primary">Parlons de votre projet</ActionLink>
+        </div>
+        <p class="service-architecture__note">D'autres projets sont présentés dans les <a href={withBase("/realisations/")}>réalisations</a>.</p>
+      </Container>
+    </section>
+
+    <section class="service-page__section sites-positioning-section" aria-labelledby="sites-positioning-title">
       <Container>
         <SectionHeading id="sites-positioning-title" eyebrow="Positionnement" title="Le studio ne vend pas « 5 pages et un formulaire ».">
           <Fragment slot="intro">Chaque <strong class="sites-editorial-highlight">entreprise</strong> a son histoire, ses <strong class="sites-editorial-highlight">objectifs</strong> et ses <strong class="sites-editorial-highlight">besoins</strong>. Où en êtes-vous aujourd'hui ?</Fragment>
@@ -440,7 +572,8 @@ const proofCards = [
       </Container>
     </section>
 
-    <section class="service-page__section sites-triptych-section" aria-labelledby="sites-triptych-title">
+    <section class="service-page__section service-page__section--soft sites-triptych-section" aria-labelledby="sites-triptych-title">
+      <ExpertiseDotWave />
       <Container>
         <SectionHeading
           id="sites-triptych-title"
@@ -455,10 +588,7 @@ const proofCards = [
       </Container>
     </section>
 
-    <section class="service-page__section service-page__section--soft sites-foundations-section" aria-labelledby="sites-foundations-title">
-      <!-- Micro-sprint "DotWave local" — voir commentaire section
-           "Positionnement" plus haut, même principe exact. -->
-      <ExpertiseDotWave />
+    <section class="service-page__section sites-foundations-section" aria-labelledby="sites-foundations-title">
       <Container>
         <SectionHeading
           id="sites-foundations-title"
@@ -518,56 +648,8 @@ const proofCards = [
       </Container>
     </section>
 
-    <section class="service-page__section sites-proofs-section" aria-labelledby="sites-proofs-title">
-      <Container>
-        <SectionHeading
-          id="sites-proofs-title"
-          eyebrow="Preuves"
-          title="Des sites pensés autour de chaque activité."
-          intro="Trois univers différents, une même attention portée à la présentation des services, à l'expérience des visiteurs et à la prise de contact."
-        />
-        <div class="sites-proofs-grid">
-          {proofCards.map((card) => (
-            <article class:list={["sites-proof-card", `sites-proof-card--${card.role}`, `sites-proof-card--${card.id}`]} data-motion="proof">
-              <span class="sites-proof-card__label">{card.label}</span>
-              <div class="sites-proof-card__body">
-                <a class="sites-proof-card__media" href={card.demoHref} target="_blank" rel="noopener noreferrer" aria-label={card.demoLabel}>
-                  <Picture
-                    src={card.image}
-                    alt={card.imageAlt}
-                    formats={["avif", "webp"]}
-                    fallbackFormat="webp"
-                    widths={card.role === "primary" ? [320, 640, 900, 1238, 1600, 1902] : [320, 480, 640]}
-                    sizes={card.role === "primary" ? "(min-width: 1320px) 1238px, calc(100vw - 5rem)" : "(min-width: 900px) 30vw, 100vw"}
-                    loading="lazy"
-                    decoding="async"
-                    class="sites-proof-card__img"
-                  />
-                </a>
-                <div class="sites-proof-card__content">
-                  <h3 class="sites-proof-card__title">
-                    <a class="sites-proof-card__title-link" href={card.demoHref} target="_blank" rel="noopener noreferrer" aria-label={card.demoLabel}>{card.title}</a>
-                    <a class="sites-proof-card__demo-link" href={card.demoHref} target="_blank" rel="noopener noreferrer" aria-label={card.demoLabel}>
-                      Voir la maquette <span aria-hidden="true">→</span>
-                    </a>
-                  </h3>
-                  <p class="sites-proof-card__description">{card.description}</p>
-                  <p class="sites-proof-card__keywords">{card.keywords}</p>
-                  {card.caseHref && (
-                    <a class="sites-proof-card__case-link" href={withBase(card.caseHref)}>
-                      Voir l'étude de cas {card.title} <span aria-hidden="true">→</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-        <p class="service-architecture__note">D'autres projets sont présentés dans les <a href={withBase("/realisations/")}>réalisations</a>.</p>
-      </Container>
-    </section>
-
-    <section class="service-page__section sites-honesty-section" aria-labelledby="sites-honesty-title">
+    <section class="service-page__section service-page__section--soft sites-honesty-section" aria-labelledby="sites-honesty-title">
+      <ExpertiseDotWave />
       <Container>
         <SectionHeading id="sites-honesty-title" eyebrow="SEO honnête" title="Une base solide, pas une promesse de classement." />
         <div class="service-honesty" data-motion="block">
@@ -597,7 +679,7 @@ const proofCards = [
           <details>
             <summary>Le site peut-il évoluer plus tard ?</summary>
             <p>
-              Oui. L'architecture est pensée pour ajouter des pages ou des fonctionnalités sans tout refaire — voir
+              Oui. L'architecture est pensée pour ajouter des pages ou des fonctionnalités sans tout refaire — voir{" "}
               <a href={withBase("/developpement-sur-mesure/")}>développement sur mesure</a> pour les évolutions plus poussées.
             </p>
           </details>
@@ -605,14 +687,7 @@ const proofCards = [
       </Container>
     </section>
 
-    <section class="service-page__section service-page__section--soft sites-final-cta-section" aria-labelledby="sites-cta-title">
-      <!-- Micro-sprint "DotWave local" — voir commentaire section
-           "Positionnement" plus haut, même principe exact. Points en
-           décoration de fond de la SECTION, derrière la carte CTA
-           (`.service-cta`, opaque) : jamais par-dessus son texte/boutons,
-           jamais dans le footer (ce composant n'est monté que dans cette
-           section). -->
-      <ExpertiseDotWave />
+    <section class="service-page__section sites-final-cta-section" aria-labelledby="sites-cta-title">
       <Container>
         <ServiceCta
           headingId="sites-cta-title"

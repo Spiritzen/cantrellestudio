@@ -220,6 +220,28 @@ const { featured, secondary } = Astro.props as Props;
       const DESKTOP_QUERY = "(min-width: 900px)";
       const isDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
 
+      // Sous 900 px la lightbox est volontairement indisponible : les
+      // déclencheurs ne doivent alors plus être des commandes (ni focusables,
+      // ni annoncées comme « Agrandir… »). On les désactive et on les
+      // neutralise sémantiquement ; l'<img> garde son alt. Rétabli au-delà.
+      function syncTriggers() {
+        const on = isDesktop();
+        triggers.forEach((trigger) => {
+          if (!trigger.dataset.label) trigger.dataset.label = trigger.getAttribute("aria-label") || "";
+          if (on) {
+            trigger.disabled = false;
+            trigger.removeAttribute("role");
+            trigger.setAttribute("aria-label", trigger.dataset.label);
+          } else {
+            trigger.disabled = true;
+            trigger.setAttribute("role", "presentation");
+            trigger.removeAttribute("aria-label");
+          }
+        });
+      }
+      syncTriggers();
+      window.matchMedia(DESKTOP_QUERY).addEventListener("change", syncTriggers);
+
       let lastTrigger: HTMLElement | null = null;
       let savedScrollY = 0;
       let savedBodyStyle: string | null = null;
