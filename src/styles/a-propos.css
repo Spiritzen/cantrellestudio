@@ -311,7 +311,7 @@ html .about-page .service-cta__eyebrow,
 html .about-page .about-founder__eyebrow,
 html .about-page .about-eyebrow {
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .about-eyebrow {
@@ -519,11 +519,11 @@ html .about-page .about-eyebrow {
 }
 
 .about-approach .about-axis__index {
-  color: rgba(228, 95, 54, 0.5);
+  color: rgba(228, 95, 54, 0.75);
 }
 
 .about-approach .about-axis__label {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .about-approach .about-axis__title {
@@ -1042,7 +1042,7 @@ main:has(.about-final) + footer {
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: rgba(228, 95, 54, 0.6);
+  color: var(--color-accent);
   font-variant-numeric: tabular-nums;
 }
 

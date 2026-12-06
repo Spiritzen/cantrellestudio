@@ -13,6 +13,10 @@
 
 html {
   color-scheme: dark;
+  /* CS-R04B (WCAG 2.4.11 Focus Not Obscured) : réserve la hauteur du header
+     sticky (73 px) lors des défilements déclenchés par le focus clavier ou
+     les ancres, pour que l'élément focalisé ne passe pas sous le header. */
+  scroll-padding-top: 5.5rem;
 }
 
 body {

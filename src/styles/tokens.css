@@ -15,7 +15,10 @@
   /* Textes */
   --color-text: #F1EFE8;
   --color-text-secondary: #A5A8AE;
-  --color-text-muted: #6D727B;
+  /* CS-R04 : éclairci de #6D727B (3,6 à 4,07:1 selon la surface) vers #868B94
+     (5,1 à 5,75:1 sur --color-bg … --color-surface-elevated) pour atteindre
+     WCAG 2.2 AA (4,5:1) en conservant l'écart avec --color-text-secondary. */
+  --color-text-muted: #868B94;
 
   /* Bordures — discrètes, jamais la source principale de séparation */
   --color-border: rgba(241, 239, 232, 0.08);

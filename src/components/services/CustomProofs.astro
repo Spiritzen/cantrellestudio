@@ -320,7 +320,24 @@ const { featured, secondary } = Astro.props as Props;
         removeInert();
         unlockScroll();
         lightboxImg!.src = "";
-        if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus();
+        if (isDesktop()) {
+          // Fermeture normale (Échap, Fermer, fond) : le déclencheur d'origine
+          // est actif, on lui rend le focus.
+          if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus();
+        } else if (lastTrigger && lastTrigger.isConnected) {
+          // CS-R04 — Fermeture par redimensionnement sous 900 px : le
+          // déclencheur est (ou va être) désactivé et ne peut plus recevoir
+          // le focus, qui retomberait sur <body>. On le transfère au titre
+          // de la même carte (même projet, même contexte de lecture), rendu
+          // focalisable par programmation uniquement (tabindex=-1 : jamais
+          // dans l'ordre de tabulation). preventScroll : aucun saut de page.
+          const heading = lastTrigger.closest("article")?.querySelector<HTMLElement>(".custom-proofs__title");
+          if (heading) {
+            heading.setAttribute("tabindex", "-1");
+            heading.focus({ preventScroll: true });
+            heading.addEventListener("blur", () => heading.removeAttribute("tabindex"), { once: true });
+          }
+        }
         lastTrigger = null;
       }
 

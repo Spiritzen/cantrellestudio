@@ -294,18 +294,20 @@ const capabilityGroups = [
       />
       <div class="home-capabilities__grid">
         {capabilityGroups.map((group, i) => (
-          <dl class="home-capabilities__group" data-motion="capability">
+          <div class="home-capabilities__group" data-motion="capability">
             <div class="home-capabilities__group-head">
               <span class="home-capabilities__title-group">
                 <span class="home-capabilities__icon" set:html={group.icon} />
-                <dt>{group.title}</dt>
+                <p class="home-capabilities__title" id={`home-capabilities-group-${i + 1}`}>{group.title}</p>
               </span>
               <span class="home-capabilities__index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             </div>
-            {group.items.split(", ").map((item) => (
-              <dd>{item}</dd>
-            ))}
-          </dl>
+            <ul class="home-capabilities__items" aria-labelledby={`home-capabilities-group-${i + 1}`}>
+              {group.items.split(", ").map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
         ))}
       </div>
       <p class="home-capabilities__closing">

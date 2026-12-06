@@ -292,7 +292,7 @@ html .methode-page .section-heading__eyebrow,
 html .methode-page .service-hero__eyebrow,
 html .methode-page .service-cta__eyebrow {
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 /* Accents dans les textes existants : gras ivoire (lead du Hero) / Ember (intro). */
@@ -392,7 +392,7 @@ html .methode-page .service-cta__eyebrow {
 .methode-start .methode-principle__index {
   font-size: 0.8125rem;
   color: var(--color-accent);
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .methode-start .methode-principle__label {
@@ -631,7 +631,7 @@ main:has(.methode-final) + footer {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 /* Courbes de fond : elles viennent de PageFilaments (canvas fixe partagé, non

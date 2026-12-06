@@ -206,7 +206,9 @@
 .case-study__related-service--connexe {
   border-bottom: none;
   padding-bottom: 0;
-  opacity: 0.82;
+  /* CS-R04B : opacité 0,82 retirée (texte à 4,19:1) ; la hiérarchie
+     secondaire reste portée par la taille réduite et l'absence de filet. */
+  opacity: 1;
   font-size: 0.9em;
 }
 
@@ -671,7 +673,7 @@
 /* --- Titres / labels --------------------------------------------------- */
 .case-study--belkhir .case-study__eyebrow {
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .case-study--belkhir .case-study__section h2 {
@@ -1072,7 +1074,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .bk-panel__label--proof {
@@ -1240,7 +1242,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .bk-mobile__text h2 {
@@ -1453,7 +1455,7 @@
 
 .case-study--sereno .case-study__eyebrow {
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .case-study--sereno > .case-study__section {
@@ -1885,7 +1887,7 @@
   font-size: 0.8125rem;
   letter-spacing: 0.14em;
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .case-study--sereno .case-study__workflow-step h3 {
@@ -2400,7 +2402,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .case-study--sereno .cs-proves-list {
@@ -2575,7 +2577,7 @@ main:has(.cs-sereno-final) + footer {
 
 .case-study--agencyos .case-study__eyebrow {
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .case-study--agencyos > .case-study__section {
@@ -2929,7 +2931,7 @@ main:has(.cs-sereno-final) + footer {
   letter-spacing: 0.08em;
   line-height: 1;
   color: var(--color-accent);
-  opacity: 0.55;
+  opacity: 1;
   pointer-events: none;
   user-select: none;
 }
@@ -3503,7 +3505,7 @@ main:has(.cs-sereno-final) + footer {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .case-study--agencyos .cs-proves-list {

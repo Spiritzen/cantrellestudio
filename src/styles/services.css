@@ -254,7 +254,7 @@ main:has(.custom-cta-section) + footer {
 .service-page--apps .service-cta__eyebrow,
 html .service-page--apps .section-heading__eyebrow {
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .service-cta {
@@ -331,7 +331,7 @@ html .service-page--apps .section-heading__eyebrow {
    de carte/DotWave/animations/dimensions/espacements/footer inchangés. */
 .service-page--sites .service-cta__eyebrow {
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .service-cta__text {
@@ -1218,7 +1218,7 @@ html .service-page--apps .section-heading__eyebrow {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
   margin: var(--space-sm) 0 var(--space-xs) 0;
 }
 
@@ -1724,7 +1724,7 @@ html .service-page--apps .section-heading__eyebrow {
 .service-page--sites .service-hero__eyebrow,
 html .service-page--sites .section-heading__eyebrow {
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 /* Background Ember des 4 sections listées (Hero, "3 objectifs", "Preuves",
@@ -1865,7 +1865,7 @@ html .service-page--sites .section-heading__eyebrow {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
   margin: 0 0 var(--space-sm) 0;
 }
 
@@ -2083,7 +2083,7 @@ html .service-page--sites .section-heading__eyebrow {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .service-page--sites .sites-demo-card__title {
@@ -2184,7 +2184,7 @@ html .service-page--sites .section-heading__eyebrow {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .service-page--sites .sites-proofs-cta__title {
@@ -2502,7 +2502,7 @@ main:has(.sites-final-cta-section) + footer {
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .custom-starting__panel-meta-sep {
@@ -2544,7 +2544,7 @@ main:has(.sites-final-cta-section) + footer {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 /* Desktop — colonne gauche ~40% (choix) / droite ~60% (panneau unique),
@@ -2865,7 +2865,7 @@ main:has(.sites-final-cta-section) + footer {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
   margin: 0 0 var(--space-xs) 0;
 }
 
@@ -3159,7 +3159,7 @@ main:has(.sites-final-cta-section) + footer {
 .service-page--custom .service-cta__eyebrow,
 html .service-page--custom .section-heading__eyebrow {
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 /* Fonds chauds — reprend fidèlement le même mécanisme et les mêmes valeurs
@@ -3419,7 +3419,7 @@ html .service-page--custom .section-heading__eyebrow {
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .custom-usecases__panel-meta-sep {
@@ -3451,7 +3451,7 @@ html .service-page--custom .section-heading__eyebrow {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .custom-usecases__panel-text {
@@ -3835,7 +3835,7 @@ html .service-page--custom .section-heading__eyebrow {
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .custom-collab__panel-meta-sep {
@@ -3870,7 +3870,7 @@ html .service-page--custom .section-heading__eyebrow {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 /* Desktop — rangée de 5 choix + UN SEUL panneau sous la rangée (prompt

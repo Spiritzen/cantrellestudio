@@ -2,7 +2,7 @@
 // MobileNav — menu mobile accessible (CS-S4 §17/§18/§19).
 // Composant autonome : bouton hamburger + panneau + petit script vanilla
 // local. Aucun React, aucune bibliothèque, aucun focus trap complexe :
-// le focus est déplacé à l'ouverture/fermeture mais pas piégé (le panneau
+// CS-R04C : le focus est désormais circulaire (bouton + panneau) pendant l'ouverture ; (le panneau
 // n'est pas un modal plein écran au sens ARIA — voir prompt §18).
 import ActionLink from "../ui/ActionLink.astro";
 // Micro-sprint pré-déploiement GitHub Pages — `currentPath` reçu de Header
@@ -43,7 +43,18 @@ function isActive(href: string) {
 
   <div class="mobile-nav__backdrop" id="mobile-nav-backdrop" hidden></div>
 
-  <div class="mobile-nav__panel" id="mobile-nav-panel" hidden>
+  <div
+    class="mobile-nav__panel"
+    id="mobile-nav-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menu principal"
+    hidden
+  >
+    <button type="button" class="mobile-nav__close" id="mobile-nav-close">
+      <span class="mobile-nav__sr-only">Fermer le menu</span>
+      <span class="mobile-nav__x" aria-hidden="true"></span>
+    </button>
     <nav aria-label="Navigation principale (mobile)">
       <p class="mobile-nav__group-title">Services</p>
       <ul class="mobile-nav__list">
@@ -112,6 +123,13 @@ function isActive(href: string) {
     let savedScrollY = 0;
     let savedBodyStyle: string | null = null;
     let inertedEls: HTMLElement[] = [];
+    // CS-R04C : éléments du header rendus inertes pendant l'ouverture
+    // (logo, nav desktop, CTA) ; seul le bouton reste actif comme contrôle
+    // de fermeture. On ne retire l'inert QUE de ceux qu'on a posés.
+    let headerInerted: HTMLElement[] = [];
+    // Dernier élément focalisé appartenant à la nav mobile (bouton/panneau) :
+    // sert à transférer le focus si cette nav disparaît au passage desktop.
+    let lastMobileFocus: HTMLElement | null = null;
 
     function lockScroll() {
       savedScrollY = window.scrollY;
@@ -147,9 +165,15 @@ function isActive(href: string) {
         el.setAttribute("inert", "");
         el.setAttribute("aria-hidden", "true");
       });
+      headerInerted = Array.from(
+        header!.querySelectorAll<HTMLElement>(".site-header__brand, .site-header__nav, .site-header__cta, #mobile-nav-toggle"),
+      ).filter((el) => !el.hasAttribute("inert"));
+      headerInerted.forEach((el) => el.setAttribute("inert", ""));
     }
 
     function removeInert() {
+      headerInerted.forEach((el) => el.removeAttribute("inert"));
+      headerInerted = [];
       inertedEls.forEach((el) => {
         el.removeAttribute("inert");
         el.removeAttribute("aria-hidden");
@@ -163,7 +187,7 @@ function isActive(href: string) {
       backdrop.hidden = false;
       lockScroll();
       setInert();
-      const firstFocusable = panel.querySelector<HTMLElement>("a, button");
+      const firstFocusable = panel.querySelector<HTMLElement>("nav a");
       firstFocusable?.focus();
       document.addEventListener("keydown", onKeydown);
     };
@@ -182,8 +206,28 @@ function isActive(href: string) {
     function onKeydown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         closeMenu();
+        return;
+      }
+      // CS-R04C : dialogue réellement modal — Tab/Maj+Tab circulent dans
+      // [bouton Fermer + liens du panneau] ; page, header et hamburger
+      // (recouvert par le panneau) sont inertes.
+      if (event.key === "Tab") {
+        const links = Array.from(panel!.querySelectorAll<HTMLElement>("a[href], button"));
+        const ring = links;
+        const idx = ring.indexOf(document.activeElement as HTMLElement);
+        event.preventDefault();
+        if (idx === -1) {
+          (event.shiftKey ? ring[ring.length - 1] : ring[0]).focus();
+          return;
+        }
+        ring[(idx + (event.shiftKey ? -1 : 1) + ring.length) % ring.length].focus();
       }
     }
+
+    document.addEventListener("focusin", (event) => {
+      const t = event.target;
+      lastMobileFocus = t instanceof HTMLElement && (t === toggle || panel.contains(t)) ? t : null;
+    });
 
     toggle.addEventListener("click", () => {
       const isOpen = toggle.getAttribute("aria-expanded") === "true";
@@ -195,6 +239,7 @@ function isActive(href: string) {
     });
 
     backdrop.addEventListener("click", () => closeMenu());
+    document.getElementById("mobile-nav-close")?.addEventListener("click", () => closeMenu());
 
     panel.addEventListener("click", (event) => {
       const target = event.target;
@@ -212,8 +257,29 @@ function isActive(href: string) {
     // derrière une nav desktop désormais visible. Pas de `returnFocus` :
     // ce n'est pas une fermeture demandée par l'utilisateur sur le bouton.
     window.addEventListener("resize", () => {
-      if (toggle.getAttribute("aria-expanded") === "true" && !isMobile()) {
+      if (isMobile()) return;
+      const active = document.activeElement;
+      // Le focus appartenait-il à la nav mobile (désormais masquée) ?
+      const wasInMobileNav =
+        active === toggle ||
+        (active instanceof Node && panel.contains(active)) ||
+        (active === document.body && lastMobileFocus !== null);
+      const equivalentHref =
+        lastMobileFocus instanceof HTMLAnchorElement ? lastMobileFocus.getAttribute("href") : null;
+      if (toggle.getAttribute("aria-expanded") === "true") {
         closeMenu({ returnFocus: false });
+      }
+      if (wasInMobileNav) {
+        // CS-R04C : lien équivalent de la nav desktop s'il est visible, sinon
+        // bouton Services (les liens Services sont dans un panneau fermé).
+        const equivalent = equivalentHref
+          ? Array.from(header.querySelectorAll<HTMLElement>(".site-header__nav a")).find(
+              (a) => a.getAttribute("href") === equivalentHref && a.offsetParent !== null,
+            )
+          : undefined;
+        const target = equivalent || header.querySelector<HTMLElement>(".site-header__services-trigger");
+        target?.focus({ preventScroll: true });
+        lastMobileFocus = null;
       }
     });
   }
@@ -277,6 +343,45 @@ function isActive(href: string) {
     position: absolute;
     top: 6px;
     left: 0;
+  }
+
+  /* CS-R04C : contrôle de fermeture visible, superposé à l'emplacement exact
+     du hamburger (que le panneau recouvre) — même gabarit 44px/bordure. */
+  .mobile-nav__close {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: var(--space-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .mobile-nav__x,
+  .mobile-nav__x::before {
+    content: "";
+    display: block;
+    width: 1.25rem;
+    height: 2px;
+    background: currentColor;
+  }
+
+  .mobile-nav__x {
+    position: relative;
+    transform: rotate(45deg);
+  }
+
+  .mobile-nav__x::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: rotate(90deg);
   }
 
   .mobile-nav__backdrop {

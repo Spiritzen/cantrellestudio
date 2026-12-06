@@ -558,7 +558,7 @@ html .contact-page .service-hero__eyebrow,
 html .contact-page .contact-panel__title,
 html .contact-page .contact-direct__eyebrow {
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .contact-hero {
@@ -731,7 +731,9 @@ html .contact-page .contact-direct__eyebrow {
 
 /* Zone « Préparer votre message » : plus de bloc de coordonnées dupliqué. */
 .contact-prepare {
-  scroll-margin-top: 4.5rem;
+  /* CS-R04B : l'offset du header sticky est désormais porté par
+     html { scroll-padding-top: 5.5rem } (global.css) ; pas de cumul. */
+  scroll-margin-top: 0;
 }
 
 .contact-prepare .contact-form {
@@ -849,7 +851,7 @@ html .contact-page .contact-start .section-heading__eyebrow,
 html .contact-page .contact-besoins .section-heading__eyebrow,
 html .contact-page .contact-ensuite .section-heading__eyebrow {
   color: var(--color-accent);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .contact-start,
@@ -925,7 +927,7 @@ html .contact-page .contact-ensuite .section-heading__eyebrow {
   border-radius: 0;
   font-size: 0.8125rem;
   letter-spacing: 0.1em;
-  color: rgba(228, 95, 54, 0.8);
+  color: var(--color-accent);
 }
 
 /* Liseré Ember supérieur : 32 px au repos. */
@@ -1148,7 +1150,7 @@ html .contact-page .contact-ensuite .section-heading__eyebrow {
   margin: 1rem 0 0 0;
   font-size: 0.9375rem;
   color: var(--color-accent);
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .contact-prepare .contact-form {
