@@ -395,6 +395,7 @@ try {
         'Content-Type: text/plain; charset=UTF-8',
         'Content-Transfer-Encoding: quoted-printable',
         'Date: ' . gmdate('D, d M Y H:i:s', cs_now()) . ' +0000',
+        'Message-ID: <' . bin2hex(random_bytes(16)) . '@cantrelle-studio.com>', // genere ici, aucune donnee saisie
     ]);
 
     [$okGlobal, $retryG] = cs_global_reserve($dir);
