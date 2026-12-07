@@ -86,31 +86,61 @@ function cs_allowed_origins(): array
     return ['https://cantrelle-studio.com'];
 }
 
-/** Repertoire prive (hors DocumentRoot). null si dans le DocumentRoot, introuvable ou non inscriptible -> envoi refuse (503). */
-function cs_state_dir(): ?string
+/**
+ * Repertoire prive du limiteur : <dossier "home" frere du dossier web>/cantrelle-private/contact-state.
+ * Calcule depuis l'emplacement reel de ce script (<web>/api/), jamais depuis la requete. "home" doit preexister ;
+ * seuls les deux sous-dossiers dedies sont crees. null (cause dans $why) -> envoi refuse (503), sans repli.
+ */
+function cs_state_dir(?string &$why = null): ?string
 {
-    global $cs_contact_state_dir;
-    $docroot = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '');
-    $dir = is_string($cs_contact_state_dir ?? null)
-        ? $cs_contact_state_dir
-        : dirname($docroot) . DIRECTORY_SEPARATOR . 'cantrelle-private' . DIRECTORY_SEPARATOR . 'contact-state';
+    global $cs_contact_state_dir; // seam de test
     $norm = static fn(string $p): string => rtrim(str_replace(chr(92), '/', $p), '/');
-    if ($docroot === '' || $dir === '' || $dir === 'contact-state') {
+    $inside = static fn(string $p, string $root): bool => str_starts_with($norm($p) . '/', $norm($root) . '/');
+
+    $web = realpath(dirname(__DIR__));
+    $docroot = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $docreal = $docroot === '' ? false : realpath($docroot);
+    if ($web === false || ($docreal !== false && $norm($docreal) !== $norm($web))) {
+        $why = 'docroot';
         return null;
     }
-    $d = $norm($dir);
-    $r = $norm((string) (realpath($docroot) ?: $docroot));
-    if ($d === $r || str_starts_with($d . '/', $r . '/')) {
-        return null; // jamais dans le DocumentRoot
-    }
-    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+
+    $target = is_string($cs_contact_state_dir ?? null)
+        ? $cs_contact_state_dir
+        : dirname($web) . '/home/cantrelle-private/contact-state';
+    $base = dirname($target, 2);
+    $parts = [basename(dirname($target)), basename($target)];
+
+    $dir = is_link($base) || !is_dir($base) ? false : realpath($base);
+    if ($dir === false) {
+        $why = 'base_missing';
         return null;
     }
-    $rp = realpath($dir);
-    if ($rp === false || str_starts_with($norm($rp) . '/', $r . '/')) {
+    if ($inside($dir . '/' . implode('/', $parts), $web)) {
+        $why = 'in_webroot'; // verifie AVANT toute creation
         return null;
     }
-    return is_writable($dir) ? $dir : null;
+    foreach ($parts as $part) {
+        $dir .= DIRECTORY_SEPARATOR . $part;
+        if (is_link($dir)) {
+            $why = 'link';
+            return null;
+        }
+        if (!is_dir($dir) && !@mkdir($dir, 0700) && !is_dir($dir)) {
+            $why = 'mkdir';
+            return null;
+        }
+        $real = realpath($dir);
+        if ($real === false || $norm($real) !== $norm($dir)) {
+            $why = 'link'; // redirection du chemin : on ne descend pas plus bas
+            return null;
+        }
+    }
+    if (!is_writable($dir)) {
+        $why = 'not_writable';
+        return null;
+    }
+    return $dir;
 }
 
 function cs_deliver(string $to, string $subject, string $body, string $headers): bool
@@ -131,7 +161,7 @@ function cs_rate_limit(string $dir, string $source): array
     $lockPath = $dir . DIRECTORY_SEPARATOR . 'lock';
     $lock = @fopen($lockPath, 'c');
     if ($lock === false || !flock($lock, LOCK_EX)) {
-        return [null, 0];
+        return [null, 'lock'];
     }
     try {
         $now = cs_now();
@@ -140,7 +170,7 @@ function cs_rate_limit(string $dir, string $source): array
         if (!is_string($salt) || strlen($salt) < 32) {
             $salt = bin2hex(random_bytes(32));
             if (@file_put_contents($saltPath, $salt) === false) {
-                return [null, 0];
+                return [null, 'write'];
             }
             @chmod($saltPath, 0600);
         }
@@ -177,7 +207,7 @@ function cs_rate_limit(string $dir, string $source): array
         }
         $src[] = $now;
         if (@file_put_contents($srcPath, json_encode(array_slice($src, -CS_RATE_SOURCE_MAX))) === false) {
-            return [null, 0];
+            return [null, 'write'];
         }
 
         return [true, 0];
@@ -195,7 +225,7 @@ function cs_global_reserve(string $dir): array
 {
     $lock = @fopen($dir . DIRECTORY_SEPARATOR . 'lock', 'c');
     if ($lock === false || !flock($lock, LOCK_EX)) {
-        return [null, 0];
+        return [null, 'lock'];
     }
     try {
         $now = cs_now();
@@ -208,7 +238,7 @@ function cs_global_reserve(string $dir): array
         }
         $arr[] = $now;
         if (@file_put_contents($path, json_encode($arr)) === false) {
-            return [null, 0];
+            return [null, 'write'];
         }
         return [true, 0];
     } finally {
@@ -274,14 +304,15 @@ try {
     }
 
     // Limiteur : chaque tentative compte (valide ou non). Stockage prive indisponible -> refus (pas de contournement).
-    $dir = cs_state_dir();
+    $why = null;
+    $dir = cs_state_dir($why);
     if ($dir === null) {
-        cs_unavailable('storage');
+        cs_unavailable('storage:' . $why);
     }
     $source = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'); // jamais X-Forwarded-For
     [$allowed, $retry] = cs_rate_limit($dir, $source);
     if ($allowed === null) {
-        cs_unavailable('storage');
+        cs_unavailable('storage:' . $retry);
     }
     if ($allowed === false) {
         cs_fail(429, 'rate_limited', [], ['Retry-After: ' . $retry]);
@@ -368,7 +399,7 @@ try {
 
     [$okGlobal, $retryG] = cs_global_reserve($dir);
     if ($okGlobal === null) {
-        cs_unavailable('storage');
+        cs_unavailable('storage:' . $retryG);
     }
     if ($okGlobal === false) {
         cs_fail(429, 'rate_limited', [], ['Retry-After: ' . $retryG]);
