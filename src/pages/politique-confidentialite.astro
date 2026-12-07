@@ -27,7 +27,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { withBase } from "../utils/paths";
 import "../styles/legal.css";
 
-const STUDIO_EMAIL = "sebastien.cantrelle@hotmail.fr";
+// CS-R05 : l'audit ci-dessus est antérieur au formulaire serveur (/api/contact.php).
+const STUDIO_EMAIL = "contact@cantrelle-studio.com";
 ---
 
 <BaseLayout
@@ -54,7 +55,7 @@ const STUDIO_EMAIL = "sebastien.cantrelle@hotmail.fr";
         <ol>
           <li><a href="#responsable-traitement">Responsable du traitement</a></li>
           <li><a href="#donnees-site">Données traitées par le site lui-même</a></li>
-          <li><a href="#contact-email-telephone">Contact par email ou téléphone</a></li>
+          <li><a href="#contact-email-telephone">Contact par formulaire, email ou téléphone</a></li>
           <li><a href="#confidentialite-projets">Confidentialité des projets</a></li>
           <li><a href="#prestataires-techniques">Prestataires techniques</a></li>
           <li><a href="#cookies-traceurs">Cookies et traceurs</a></li>
@@ -86,19 +87,27 @@ const STUDIO_EMAIL = "sebastien.cantrelle@hotmail.fr";
       <section class="legal-page__section" id="donnees-site" aria-labelledby="donnees-site-title">
         <h2 id="donnees-site-title">Données traitées par le site lui-même</h2>
         <p>
-          Le formulaire de préparation d'e-mail présent sur la page Contact fonctionne localement dans le
-          navigateur. Il ne transmet pas les champs à Cantrelle Studio ni à un serveur du site. Il prépare
-          l'ouverture du logiciel de messagerie de l'utilisateur.
+          Le formulaire de la page Contact transmet les champs saisis (nom, organisation facultative, adresse e-mail,
+          type de besoin et message) au serveur du site, hébergé par LWS, qui les envoie par e-mail à
+          contact@cantrelle-studio.com. Ils servent à répondre à votre demande. Le nom, l'adresse e-mail, le type de
+          besoin et le message sont obligatoires pour envoyer le formulaire ; l'organisation est facultative. Le site
+          n'enregistre pas le contenu des messages dans une base de données.
         </p>
         <p>
-          Une fois que l'utilisateur envoie effectivement cet e-mail, son contenu transite par sa propre messagerie
-          puis par la messagerie du destinataire — il ne reste plus « local » à ce stade.
+          Pour limiter les envois abusifs, le serveur conserve brièvement des horodatages associés à une empreinte
+          pseudonymisée de l'adresse IP (ni adresse IP en clair, ni contenu du message). Après expiration, ces traces
+          sont supprimées à l'occasion de requêtes ultérieures : en l'absence de trafic, aucun délai de suppression
+          n'est garanti. Ce traitement repose sur l'intérêt légitime à protéger le formulaire contre les abus.
+        </p>
+        <p>
+          Vous pouvez aussi écrire directement depuis votre messagerie : le message transite alors par votre fournisseur
+          puis par la messagerie du destinataire.
         </p>
       </section>
 
       <section class="legal-page__section" id="contact-email-telephone" aria-labelledby="contact-email-telephone-title">
-        <h2 id="contact-email-telephone-title">Contact par email ou téléphone</h2>
-        <p>Lorsqu'une personne écrit ou téléphone directement à Cantrelle Studio, les informations communiquées peuvent comprendre&nbsp;:</p>
+        <h2 id="contact-email-telephone-title">Contact par formulaire, email ou téléphone</h2>
+        <p>Lorsqu'une personne utilise le formulaire, écrit ou téléphone à Cantrelle Studio, les informations communiquées peuvent comprendre&nbsp;:</p>
         <ul>
           <li>nom / identité ;</li>
           <li>adresse email ;</li>
@@ -154,14 +163,9 @@ const STUDIO_EMAIL = "sebastien.cantrelle@hotmail.fr";
         </p>
         <h3>Messagerie</h3>
         <p>
-          L'adresse email utilisée par Cantrelle Studio est actuellement hébergée par le service Hotmail / Microsoft.
-          Lorsqu'un visiteur choisit d'envoyer un email, ce message transite nécessairement par les fournisseurs de
-          messagerie de l'expéditeur et du destinataire.
-        </p>
-        <p>
-          <a href="https://www.microsoft.com/en-us/privacy/privacystatement" target="_blank" rel="noopener noreferrer">
-            Politique de confidentialité de Microsoft
-          </a>
+          Les demandes envoyées par le formulaire, les messages et les demandes d'exercice des droits sont adressés à
+          contact@cantrelle-studio.com, boîte de messagerie fournie par LWS. Un e-mail transite nécessairement par les
+          fournisseurs de messagerie de l'expéditeur et du destinataire.
         </p>
       </section>
 
@@ -194,11 +198,19 @@ const STUDIO_EMAIL = "sebastien.cantrelle@hotmail.fr";
 
       <section class="legal-page__section" id="duree-conservation" aria-labelledby="duree-conservation-title">
         <h2 id="duree-conservation-title">Durée de conservation</h2>
-        <p>
-          Les échanges sont conservés pendant la durée nécessaire au traitement de la demande et, lorsqu'une
-          relation contractuelle est engagée, pendant les durées nécessaires à son suivi et au respect des
-          obligations légales applicables.
-        </p>
+        {/* CS-R05E : durées validées par Sébastien le 07/12/2026. Aucune purge automatique : revue manuelle de la boîte. */}
+        <ul>
+          <li>Demandes sans suite : 12 mois au maximum après le dernier échange utile.</li>
+          <li>
+            Dossiers clients : pendant la relation contractuelle, puis pendant les délais légaux et contractuels
+            applicables, pour les seules pièces nécessaires.
+          </li>
+          <li>
+            Prospection commerciale, si elle est pratiquée : 3 ans au maximum après la collecte ou le dernier contact
+            émanant du prospect.
+          </li>
+        </ul>
+        <p>L'envoi d'une demande n'entraîne aucune inscription automatique à une newsletter.</p>
       </section>
 
       <section class="legal-page__section" id="droits-des-personnes" aria-labelledby="droits-des-personnes-title">
@@ -225,8 +237,8 @@ const STUDIO_EMAIL = "sebastien.cantrelle@hotmail.fr";
       <section class="legal-page__section" id="transferts-hors-ue" aria-labelledby="transferts-hors-ue-title">
         <h2 id="transferts-hors-ue-title">Transferts et hébergement hors UE</h2>
         <p>
-          Le site est hébergé chez LWS (Ligne Web Services). L'adresse email utilisée par Cantrelle Studio est
-          actuellement hébergée par Microsoft (Hotmail), prestataire international.
+          Le site et la boîte contact@cantrelle-studio.com sont fournis par LWS (Ligne Web Services). Si vous écrivez
+          par e-mail, votre propre fournisseur de messagerie traite aussi le message.
         </p>
         <p>
           Certains prestataires techniques internationaux peuvent ainsi traiter des données selon leur propre
@@ -239,7 +251,7 @@ const STUDIO_EMAIL = "sebastien.cantrelle@hotmail.fr";
         <ul>
           <li>Le site public est servi en HTTPS.</li>
           <li>Les informations demandées sont limitées à ce qui est nécessaire pour traiter une demande.</li>
-          <li>Le site actuel ne stocke aucune base de données ni aucun contact : aucun formulaire n'envoie de données à un serveur (voir « Données traitées par le site lui-même »).</li>
+          <li>Le site n'utilise pas de base de données : le formulaire de contact transmet la demande par e-mail via le serveur (voir « Données traitées par le site lui-même »).</li>
           <li>Merci de ne jamais transmettre de mot de passe, secret API, donnée bancaire ou donnée sensible dans un premier contact.</li>
         </ul>
       </section>

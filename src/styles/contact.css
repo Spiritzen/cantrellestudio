@@ -1351,3 +1351,57 @@ html .contact-page .contact-ensuite .section-heading__eyebrow {
     color: var(--color-accent);
   }
 }
+
+/* CS-R05 : états du formulaire envoyé par le site (erreurs reliées, statut, honeypot, alternative). */
+.contact-form__hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-form__error {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-accent);
+}
+
+.contact-form__field [aria-invalid="true"] {
+  border-color: var(--color-accent);
+}
+
+.contact-form__submit[aria-disabled="true"] {
+  cursor: progress;
+  filter: saturate(0.7);
+}
+
+.contact-form__status {
+  margin: var(--space-sm) 0 0 0;
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+.contact-form__status[data-kind="success"] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.contact-form__status[data-kind="error"] {
+  color: var(--color-accent);
+}
+
+.contact-form__alternative,
+.contact-form__noscript {
+  margin: var(--space-md) 0 0 0;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.contact-form__alternative a,
+.contact-form__noscript a,
+.contact-form__disclaimer a {
+  color: var(--color-text);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}

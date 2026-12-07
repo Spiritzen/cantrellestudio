@@ -3,6 +3,10 @@
 // démarrer une discussion sérieuse sur mon projet", pas "comment contacter
 // Sébastien pour un emploi".
 //
+// CS-R05 : l'adresse commerciale est désormais contact@cantrelle-studio.com et le formulaire
+// envoie la demande via l'endpoint PHP same-origin /api/contact.php (public/api/contact.php).
+// Les paragraphes historiques ci-dessous (mailto:, aucun backend) sont antérieurs à CS-R05.
+//
 // COORDONNÉES — contrôle obligatoire (prompt §1) : aucune adresse email ni
 // numéro professionnel confirmé n'existait dans le code/CONTEXT.md/README.md
 // avant ce sprint.
@@ -55,7 +59,7 @@ import { withBase } from "../utils/paths";
 import "../styles/services.css";
 import "../styles/contact.css";
 
-const STUDIO_EMAIL = "sebastien.cantrelle@hotmail.fr";
+const STUDIO_EMAIL = "contact@cantrelle-studio.com";
 const STUDIO_PHONE_DISPLAY = "06 29 46 45 93";
 const STUDIO_PHONE_HREF = "tel:+33629464593";
 const STUDIO_MAILTO = `mailto:${STUDIO_EMAIL}`;
@@ -210,23 +214,41 @@ const nextSteps = ["Comprendre le besoin", "Clarifier le périmètre", "Décider
           <p class="contact-prepare__hint">Un premier message suffit pour cadrer le besoin.</p>
 
           <div class="contact-form">
-            <p class="contact-form__disclaimer">Aucun message n'est envoyé automatiquement par ce site.</p>
+            <p class="contact-form__disclaimer">
+              Les informations saisies servent uniquement à répondre à votre demande et sont transmises à la messagerie de
+              Cantrelle Studio. Voir la{" "}<a href={withBase("/politique-confidentialite/")}>politique de confidentialité</a>.
+            </p>
 
-            <form id="contact-form" novalidate>
+            <noscript>
+              <p class="contact-form__noscript">
+                Le formulaire nécessite JavaScript. Vous pouvez écrire directement à
+                <a href={STUDIO_MAILTO}>{STUDIO_EMAIL}</a>.
+              </p>
+            </noscript>
+
+            <!-- Masqué sans JavaScript : jamais de soumission native (aucune donnée dans l'URL). -->
+            <form id="contact-form" method="post" action={withBase("/api/contact.php")} data-email={STUDIO_EMAIL} novalidate hidden>
+              <div class="contact-form__hp" aria-hidden="true" inert>
+                <label for="contact-website">Ne pas remplir ce champ</label>
+                <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
               <div class="contact-form__row">
                 <div class="contact-form__field">
                   <label for="contact-name">Nom</label>
-                  <input type="text" id="contact-name" name="name" required autocomplete="name" />
+                  <input type="text" id="contact-name" name="name" required maxlength="100" autocomplete="name" />
+                  <p class="contact-form__error" id="contact-name-error" hidden></p>
                 </div>
                 <div class="contact-form__field">
                   <label for="contact-org">Organisation <span class="contact-form__optional">(optionnel)</span></label>
-                  <input type="text" id="contact-org" name="org" autocomplete="organization" />
+                  <input type="text" id="contact-org" name="org" maxlength="120" autocomplete="organization" />
+                  <p class="contact-form__error" id="contact-org-error" hidden></p>
                 </div>
               </div>
               <div class="contact-form__row">
                 <div class="contact-form__field">
                   <label for="contact-email">Votre e-mail</label>
-                  <input type="email" id="contact-email" name="email" required autocomplete="email" />
+                  <input type="email" id="contact-email" name="email" required maxlength="254" autocomplete="email" />
+                  <p class="contact-form__error" id="contact-email-error" hidden></p>
                 </div>
                 <div class="contact-form__field">
                   <label for="contact-need">Type de besoin</label>
@@ -236,14 +258,21 @@ const nextSteps = ["Comprendre le besoin", "Clarifier le périmètre", "Décider
                     <option value="Développement sur mesure">Développement sur mesure</option>
                     <option value="Autre / à préciser">Autre / à préciser</option>
                   </select>
+                  <p class="contact-form__error" id="contact-need-error" hidden></p>
                 </div>
               </div>
               <div class="contact-form__field contact-form__field--full">
                 <label for="contact-message">Message</label>
-                <textarea id="contact-message" name="message" rows="5" required></textarea>
+                <textarea id="contact-message" name="message" rows="5" required maxlength="4000"></textarea>
+                <p class="contact-form__error" id="contact-message-error" hidden></p>
               </div>
-              <button type="submit" class="contact-form__submit">Préparer l'e-mail</button>
+              <button type="submit" class="contact-form__submit" id="contact-submit">Envoyer ma demande</button>
+              <p class="contact-form__status" id="contact-form-status" role="status" aria-live="polite" tabindex="-1"></p>
             </form>
+
+            <p class="contact-form__alternative">
+              Vous préférez écrire directement ? <a href={STUDIO_MAILTO}>{STUDIO_EMAIL}</a>
+            </p>
           </div>
         </div>
       </Container>
@@ -368,35 +397,143 @@ const nextSteps = ["Comprendre le besoin", "Clarifier le périmètre", "Décider
     }
   });
 
-  // Préparer l'e-mail — AUCUNE requête réseau : construit un mailto:
-  // prérempli côté client et ouvre le client mail de l'utilisateur.
-  // e.preventDefault() empêche toute soumission native (GET) du <form>.
+  // Envoi du formulaire (CS-R05) — fetch same-origin vers /api/contact.php. Le succès n'est affiché
+  // QUE si le serveur confirme l'acceptation par le service de messagerie ; sinon les valeurs saisies
+  // sont conservées. Validation cliente = confort ; le serveur revalide tout.
   const form = document.getElementById("contact-form") as HTMLFormElement | null;
 
-  form?.addEventListener("submit", (event) => {
-    event.preventDefault();
+  if (form) {
+    form.hidden = false;
+    const submit = document.getElementById("contact-submit") as HTMLButtonElement;
+    const status = document.getElementById("contact-form-status") as HTMLElement;
+    const FIELDS = ["name", "org", "email", "need", "message"] as const;
+    const input = (name: string) => document.getElementById(`contact-${name}`) as HTMLInputElement;
+    const MESSAGES: Record<string, Record<string, string>> = {
+      name: { required: "Indiquez votre nom.", invalid: "Nom non valide (100 caractères maximum)." },
+      org: { invalid: "Nom d'organisation non valide (120 caractères maximum)." },
+      email: { required: "Indiquez votre adresse e-mail.", invalid: "Adresse e-mail non valide." },
+      need: { invalid: "Choisissez un type de besoin dans la liste." },
+      message: {
+        required: "Écrivez votre message.",
+        too_short: "Votre message est trop court (10 caractères minimum).",
+        invalid: "Message non valide (4000 caractères maximum).",
+      },
+    };
+    const FALLBACK = "Vous pouvez aussi écrire directement à " + (form.dataset.email ?? "contact@cantrelle-studio.com") + ".";
+    let sending = false;
 
-    const data = new FormData(form);
-    const name = String(data.get("name") ?? "").trim();
-    const org = String(data.get("org") ?? "").trim();
-    const senderEmail = String(data.get("email") ?? "").trim();
-    const need = String(data.get("need") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
+    const setStatus = (text: string, kind: "" | "success" | "error" | "pending") => {
+      status.textContent = text;
+      status.dataset.kind = kind;
+    };
 
-    const subject = `Contact Cantrelle Studio — ${need || "Projet"}`;
-    const bodyLines = [
-      `Nom : ${name}`,
-      org && `Organisation : ${org}`,
-      `E-mail de contact : ${senderEmail}`,
-      `Type de besoin : ${need}`,
-      "",
-      message,
-    ].filter((line): line is string => Boolean(line) || line === "");
-    const body = bodyLines.join("\n");
+    const clearError = (name: string) => {
+      const el = input(name);
+      const err = document.getElementById(`contact-${name}-error`)!;
+      el.removeAttribute("aria-invalid");
+      el.removeAttribute("aria-describedby");
+      err.textContent = "";
+      err.hidden = true;
+    };
 
-    const mailto = `mailto:sebastien.cantrelle@hotmail.fr?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailto;
-  });
+    const showErrors = (errors: Record<string, string>) => {
+      let first: HTMLElement | null = null;
+      FIELDS.forEach((name) => {
+        clearError(name);
+        const code = errors[name];
+        if (!code) return;
+        const el = input(name);
+        const err = document.getElementById(`contact-${name}-error`)!;
+        err.textContent = MESSAGES[name]?.[code] ?? "Valeur non valide.";
+        err.hidden = false;
+        el.setAttribute("aria-invalid", "true");
+        el.setAttribute("aria-describedby", err.id);
+        first ??= el;
+      });
+      (first as HTMLElement | null)?.focus();
+    };
+
+    const validate = () => {
+      const errors: Record<string, string> = {};
+      const value = (n: string) => input(n).value.trim();
+      if (!value("name")) errors.name = "required";
+      if (!value("email")) errors.email = "required";
+      else if (!input("email").checkValidity()) errors.email = "invalid";
+      if (!value("message")) errors.message = "required";
+      else if (value("message").length < 10) errors.message = "too_short";
+      return errors;
+    };
+
+    FIELDS.forEach((name) => input(name).addEventListener("input", () => clearError(name)));
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (sending) return;
+
+      const errors = validate();
+      if (Object.keys(errors).length) {
+        setStatus("Certains champs sont à corriger.", "error");
+        showErrors(errors);
+        return;
+      }
+      showErrors({});
+
+      sending = true;
+      submit.setAttribute("aria-disabled", "true");
+      submit.textContent = "Envoi en cours…";
+      setStatus("Envoi en cours…", "pending");
+
+      const body = new URLSearchParams();
+      new FormData(form).forEach((v, k) => body.append(k, String(v)));
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 20000);
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body,
+          credentials: "same-origin",
+          redirect: "error",
+          signal: controller.signal,
+        });
+        let result: { ok?: boolean; error?: string; fields?: Record<string, string> } | null = null;
+        try {
+          result = await response.json();
+        } catch {
+          result = null;
+        }
+
+        if (response.status === 200 && result?.ok === true) {
+          form.reset();
+          setStatus("Votre demande a été transmise au service de messagerie.", "success");
+          status.focus();
+        } else if (response.status === 422 && result?.error === "validation" && result.fields) {
+          setStatus("Certains champs sont à corriger.", "error");
+          showErrors(result.fields);
+        } else if (response.status === 429) {
+          const wait = Number(response.headers.get("Retry-After")) || 60;
+          const delay = wait > 90 ? `${Math.ceil(wait / 60)} minutes` : `${wait} secondes`;
+          setStatus(`Trop de tentatives. Réessayez dans environ ${delay}. ${FALLBACK}`, "error");
+          status.focus();
+        } else if (response.status === 413) {
+          setStatus(`Votre message est trop volumineux. Raccourcissez-le. ${FALLBACK}`, "error");
+          status.focus();
+        } else {
+          setStatus(`Le message n'a pas pu être transmis. Vos saisies sont conservées. ${FALLBACK}`, "error");
+          status.focus();
+        }
+      } catch {
+        setStatus(`La transmission n'a pas pu être confirmée (réseau ou délai dépassé). Vos saisies sont conservées. ${FALLBACK}`, "error");
+        status.focus();
+      } finally {
+        window.clearTimeout(timer);
+        sending = false;
+        submit.removeAttribute("aria-disabled");
+        submit.textContent = "Envoyer ma demande";
+      }
+    });
+  }
 
   // Panneau « Contact direct » du Hero : effet HeliFan sobre (pointeur fin, >= 1100 px, jamais en
   // reduced-motion). rotateX <= 1.4°, rotateY <= 1.8°, translateY -2 px, scale 1.003, halo --px/--py.
