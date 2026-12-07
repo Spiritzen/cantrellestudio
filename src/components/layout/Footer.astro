@@ -1,7 +1,7 @@
 ---
 // Footer V1 (CS-S4) — sobre, cohérent avec la landing. 4 zones : marque,
-// services, studio, mentions légales. Aucune coordonnée inventée, aucun
-// réseau social, aucune newsletter, aucun second gros CTA (la Home a déjà
+// services, studio, mentions légales. Aucune coordonnée inventée, un seul
+// réseau social (page entreprise LinkedIn, CS-R06D-A2), aucune newsletter, aucun second gros CTA (la Home a déjà
 // son CTA final juste avant — voir prompt CS-S4 §20/§21).
 //
 // Email/téléphone confirmés affichés discrètement (pas un second bloc
@@ -31,11 +31,13 @@ import Container from "../ui/Container.astro";
 // ci-dessous sont des <a> bruts (pas d'ActionLink) : passage explicite par
 // `withBase()` à chacun.
 import { withBase } from "../../utils/paths";
+import { HUB_APPROVED } from "../../data/regionStatus.mjs";
 
 const year = new Date().getFullYear();
 const STUDIO_EMAIL = "contact@cantrelle-studio.com";
 const STUDIO_PHONE_DISPLAY = "06 29 46 45 93";
 const STUDIO_PHONE_HREF = "tel:+33629464593";
+const STUDIO_LINKEDIN = "https://www.linkedin.com/company/cantrelle-studio/";
 ---
 
 <footer class="site-footer">
@@ -83,7 +85,13 @@ const STUDIO_PHONE_HREF = "tel:+33629464593";
             <li><a href={withBase("/methode/")}>Méthode</a></li>
             <li><a href={withBase("/a-propos/")}>À propos</a></li>
             <li><a href={withBase("/contact/")}>Contact</a></li>
+            {HUB_APPROVED && <li><a href={withBase("/regions/")}>Zones d'intervention</a></li>}
             <li><a href={withBase("/developpement-web-amiens/")}>Basé à Amiens · Projets partout en France</a></li>
+            <li>
+              <a href={STUDIO_LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn : page Cantrelle Studio (nouvel onglet)">
+                LinkedIn <span aria-hidden="true">↗</span>
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

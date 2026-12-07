@@ -1,0 +1,140 @@
+---
+// CS-R06B.1 — page d'entrée des zones d'intervention. En production approuvée, elle ne liste que
+// les régions approuvées ; en brouillon (HUB_APPROVED = false) elle liste tout pour la relecture.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import SectionHeading from "../../components/ui/SectionHeading.astro";
+import ActionLink from "../../components/ui/ActionLink.astro";
+import ServiceBreadcrumb from "../../components/services/ServiceBreadcrumb.astro";
+import ServiceHero from "../../components/services/ServiceHero.astro";
+import ServiceCta from "../../components/services/ServiceCta.astro";
+import ExpertiseDotWave from "../../components/motion/ExpertiseDotWave.astro";
+import PageFilaments from "../../components/hero/PageFilaments";
+import { regions } from "../../data/regions";
+import { APPROVED_REGIONS, HUB_APPROVED } from "../../data/regionStatus.mjs";
+import { withBase } from "../../utils/paths";
+import "../../styles/services.css";
+import "../../styles/amiens.css";
+import "../../styles/regions.css";
+
+const listed = HUB_APPROVED ? regions.filter((r) => APPROVED_REGIONS.includes(r.slug)) : regions;
+const groups = [
+  { title: "France métropolitaine", items: listed.filter((r) => r.area === "metropole") },
+  { title: "Outre-mer", items: listed.filter((r) => r.area === "outre-mer") },
+].filter((g) => g.items.length > 0);
+---
+
+<BaseLayout
+  title="Zones d'intervention : un studio web à distance | Cantrelle Studio"
+  description="Cantrelle Studio est basé à Amiens et accompagne à distance des projets de sites et d'applications, en métropole et en outre-mer. Choisissez votre région."
+  noindex={!HUB_APPROVED}
+  nofollow={false}
+>
+  <div class="amiens-page region-page region-hub">
+    <!-- CS-R06D-A4 : décor repris des pages régionales (vagues sur ordinateur, points), sans autre changement. -->
+    <PageFilaments client:media="(min-width: 900px)" />
+    <div class="amiens-halo">
+    <Container>
+      <ServiceBreadcrumb current="Zones d'intervention" />
+    </Container>
+
+    <section class="amiens-page__section">
+      <Container>
+        <ServiceHero
+          eyebrow="Un seul studio, à Amiens"
+          title="Un accompagnement à distance, en métropole et en outre-mer"
+          lead="Cantrelle Studio n'a pas d'agences en région : le studio est à Amiens et les projets se mènent par e-mail et par téléphone. Chaque page régionale part de situations concrètes différentes."
+          primaryLabel="Parlons de votre projet"
+          secondaryHref="#regions"
+          secondaryLabel="Choisir une région"
+        />
+      </Container>
+    </section>
+    </div>
+
+    <section class="amiens-page__section amiens-page__section--soft amiens-page__section--wave hub-dots" aria-labelledby="remote-title">
+      <ExpertiseDotWave />
+      <Container>
+        <SectionHeading id="remote-title" eyebrow="Concrètement" title="Ce que change la distance, et ce qu'elle ne change pas." />
+        <ul class="region-guide">
+          <li class="amiens-step">
+            <h3 class="amiens-step__title">Le cadrage</h3>
+            <p class="amiens-step__text">Un échange pour comprendre l'activité, puis un périmètre écrit que chacun peut relire.</p>
+          </li>
+          <li class="amiens-step">
+            <h3 class="amiens-step__title">Les validations</h3>
+            <p class="amiens-step__text">Elles se font sur ce qui s'affiche réellement, depuis votre propre appareil, avec des retours écrits.</p>
+          </li>
+          <li class="amiens-step">
+            <h3 class="amiens-step__title">Les horaires</h3>
+            <p class="amiens-step__text">En outre-mer, les points téléphoniques se calent selon le décalage et les disponibilités de chacun.</p>
+          </li>
+        </ul>
+        <p class="amiens-more">
+          <ActionLink href="/sites-professionnels/" variant="text">Sites professionnels</ActionLink>
+          <ActionLink href="/applications-metier-saas/" variant="text">Applications métier</ActionLink>
+          <ActionLink href="/developpement-sur-mesure/" variant="text">Sur mesure</ActionLink>
+        </p>
+      </Container>
+    </section>
+
+    <section id="regions" class="amiens-page__section" aria-labelledby="list-title">
+      <Container>
+        <SectionHeading id="list-title" eyebrow="Votre région" title="Choisir une région." />
+        {groups.map((group) => (
+          <Fragment>
+            <h3 class="region-group__title">{group.title}</h3>
+            <ul class="region-list">
+              {group.items.map((r) => (
+                <li>
+                  <a class="region-card" href={withBase(`/regions/${r.slug}/`)}>
+                    <span class="region-card__name">{r.name}</span>
+                    <span class="region-card__angle">{r.angle}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Fragment>
+        ))}
+        <p class="region-back">
+          Vous êtes à Amiens ? <a href={withBase("/developpement-web-amiens/")}>La page locale vous est consacrée</a>.
+        </p>
+      </Container>
+    </section>
+
+    <section class="amiens-page__section amiens-page__section--soft amiens-page__section--wave hub-dots" aria-labelledby="hub-cta-title">
+      <ExpertiseDotWave />
+      <Container>
+        <ServiceCta
+          headingId="hub-cta-title"
+          eyebrow="Où que vous soyez"
+          title="Parlons de votre projet."
+          text="Le point de départ est votre activité, pas votre adresse."
+          secondaryHref="mailto:contact@cantrelle-studio.com"
+          secondaryLabel="Écrire un e-mail"
+        />
+      </Container>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Même empilement que les hôtes à points des pages régionales. */
+  .hub-dots {
+    isolation: isolate;
+  }
+
+  /* CS-R06D-A4B — trois règles de fond de `.amiens-page--signature` (amiens.css), reprises à
+     l'identique pour le hub seul, sans le reste de la classe (césure du titre, Hero). */
+  .amiens-halo {
+    background: radial-gradient(circle at 50% 30%, rgba(228, 95, 54, 0.14), rgba(228, 95, 54, 0) 60%);
+  }
+
+  .amiens-halo + .amiens-page__section {
+    border-top: 1px solid var(--color-border);
+  }
+
+  :global(main:has(.region-hub) + footer) {
+    margin-top: 0;
+  }
+</style>

@@ -1,0 +1,126 @@
+/* CS-R06B.1 — compléments des pages /regions/ ; le reste vient de amiens.css et services.css. */
+
+.region-page .service-hero__title {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Pages régionales (pas le hub) : césure réservée aux très petits écrans, ailleurs le titre se
+   coupe comme sur la page Amiens. */
+@media (min-width: 480px) {
+  .amiens-page--signature.region-page .service-hero__title {
+    hyphens: manual;
+  }
+}
+
+.region-guide,
+.region-list {
+  list-style: none;
+  margin: var(--space-lg) 0 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .region-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .region-guide,
+  .region-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.region-group__title {
+  margin: var(--space-lg) 0 0 0;
+  font-size: 1.25rem;
+}
+
+.region-list {
+  margin-top: var(--space-sm);
+}
+
+.region-list li {
+  display: flex;
+}
+
+.region-card {
+  display: block;
+  width: 100%;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 200ms ease;
+}
+
+.region-card:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.region-card__name,
+.region-card__angle {
+  display: block;
+}
+
+.region-card__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.region-card__angle {
+  margin-top: var(--space-xs);
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+.region-coverage__text {
+  max-width: 64ch;
+  margin: 0 0 var(--space-md) 0;
+  color: var(--color-text-secondary);
+}
+
+/* CS-R06B.5 — communes : tuiles de `.amiens-regions__list a` (amiens.css), sans lien ni survol. */
+.region-page .region-cities span {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-size: 0.9375rem;
+  overflow-wrap: break-word;
+}
+
+.region-back {
+  margin: var(--space-md) 0 0 0;
+  color: var(--color-text-secondary);
+}
+
+.region-page .amiens-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .region-card {
+    transition: none;
+  }
+}
+
+.service-cta + .region-back {
+  text-align: center;
+}

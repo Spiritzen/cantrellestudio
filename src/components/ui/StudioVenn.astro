@@ -1,0 +1,191 @@
+---
+// CS-R06B.4 — copie fidèle et isolée du visuel du Hero de /a-propos/ (markup : a-propos.astro ;
+// styles et animation d'entrée : a-propos.css, blocs `.about-venn*` et « OUVERTURE DU HERO »).
+// Copie plutôt qu'extraction pour ne rien modifier sur À propos : toute évolution du visuel est
+// donc à reporter aux deux endroits. Décor pur : CSS seul, aria-hidden, masqué sous 900 px,
+// animation jouée une fois au chargement et jamais en reduced-motion.
+---
+
+<script is:inline>
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("studio-venn-intro");
+</script>
+
+<div class="studio-venn" aria-hidden="true">
+  <span class="studio-venn__circle studio-venn__circle--a"></span>
+  <span class="studio-venn__circle studio-venn__circle--b"></span>
+  <span class="studio-venn__circle studio-venn__circle--c"></span>
+  <span class="studio-venn__core"></span>
+  <span class="studio-venn__label studio-venn__label--a">Métier</span>
+  <span class="studio-venn__label studio-venn__label--b">Technique</span>
+  <span class="studio-venn__label studio-venn__label--c">Expérience</span>
+</div>
+
+<style>
+  .studio-venn {
+    display: none;
+    position: relative;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  @media (min-width: 900px) {
+    .studio-venn {
+      display: block;
+    }
+  }
+
+  .studio-venn__circle {
+    position: absolute;
+    width: 62%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 1px solid rgba(241, 239, 232, 0.16);
+    background: rgba(241, 239, 232, 0.015);
+  }
+
+  .studio-venn__circle--a {
+    left: 0;
+    top: 4%;
+  }
+
+  .studio-venn__circle--b {
+    left: 38%;
+    top: 4%;
+  }
+
+  .studio-venn__circle--c {
+    left: 19%;
+    top: 36%;
+    border-color: rgba(228, 95, 54, 0.4);
+  }
+
+  .studio-venn__core {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 46%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(228, 95, 54, 0.16), rgba(228, 95, 54, 0) 68%);
+  }
+
+  .studio-venn__core::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--color-accent);
+  }
+
+  .studio-venn__label {
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .studio-venn__label--a {
+    left: 7%;
+    top: 24%;
+  }
+
+  .studio-venn__label--b {
+    right: 5%;
+    top: 24%;
+  }
+
+  .studio-venn__label--c {
+    left: 50%;
+    bottom: 4%;
+    transform: translateX(-50%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes studio-venn-in-circle-a {
+      from {
+        opacity: 0.2;
+        scale: 0.85;
+        translate: -18px 0;
+      }
+    }
+
+    @keyframes studio-venn-in-circle-b {
+      from {
+        opacity: 0.2;
+        scale: 0.85;
+        translate: 18px 0;
+      }
+    }
+
+    @keyframes studio-venn-in-circle-c {
+      from {
+        opacity: 0.2;
+        scale: 0.85;
+        translate: 0 18px;
+      }
+    }
+
+    @keyframes studio-venn-in-label {
+      from {
+        opacity: 0;
+        translate: 0 5px;
+      }
+    }
+
+    @keyframes studio-venn-in-core {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @keyframes studio-venn-in-dot {
+      0% {
+        opacity: 0;
+        scale: 0.4;
+      }
+      60% {
+        opacity: 1;
+        scale: 1.3;
+      }
+    }
+
+    :global(html.studio-venn-intro) .studio-venn__circle--a {
+      animation: studio-venn-in-circle-a 900ms cubic-bezier(0.22, 1, 0.36, 1) 650ms backwards;
+    }
+
+    :global(html.studio-venn-intro) .studio-venn__circle--b {
+      animation: studio-venn-in-circle-b 900ms cubic-bezier(0.22, 1, 0.36, 1) 800ms backwards;
+    }
+
+    :global(html.studio-venn-intro) .studio-venn__circle--c {
+      animation: studio-venn-in-circle-c 900ms cubic-bezier(0.22, 1, 0.36, 1) 950ms backwards;
+    }
+
+    :global(html.studio-venn-intro) .studio-venn__label--a {
+      animation: studio-venn-in-label 500ms cubic-bezier(0.22, 1, 0.36, 1) 1250ms backwards;
+    }
+
+    :global(html.studio-venn-intro) .studio-venn__label--b {
+      animation: studio-venn-in-label 500ms cubic-bezier(0.22, 1, 0.36, 1) 1370ms backwards;
+    }
+
+    :global(html.studio-venn-intro) .studio-venn__label--c {
+      animation: studio-venn-in-label 500ms cubic-bezier(0.22, 1, 0.36, 1) 1490ms backwards;
+    }
+
+    :global(html.studio-venn-intro) .studio-venn__core {
+      animation: studio-venn-in-core 400ms ease-out 1600ms backwards;
+    }
+
+    :global(html.studio-venn-intro) .studio-venn__core::after {
+      animation: studio-venn-in-dot 450ms cubic-bezier(0.22, 1, 0.36, 1) 1750ms backwards;
+    }
+  }
+</style>

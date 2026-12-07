@@ -1,10 +1,8 @@
 /*
-  amiens.css — CS-S12D. Styles de /developpement-web-amiens/ uniquement.
-  Classes namespacées `.amiens-*`. `services.css` EST importé par la page
-  pour ServiceHero/ServiceBreadcrumb/ServiceCta (leçon CS-S11A/CS-S11B).
-  Réutilise uniquement les tokens DA existants : aucune nouvelle couleur,
-  police ou rayon. Aucune 3D, aucune animation ajoutée (prompt §24 : pas de
-  nouveau moteur motion pour ce sprint SEO).
+  amiens.css — CS-S12D, étendu CS-R06B. Styles de /developpement-web-amiens/
+  uniquement (classes `.amiens-*`). `services.css` est importé par la page pour
+  ServiceHero/ServiceBreadcrumb/ServiceCta et la FAQ. Tokens DA existants
+  uniquement ; aucun texte atténué par opacity.
 */
 
 .amiens-page__section {
@@ -20,99 +18,375 @@
   background: var(--color-bg-soft);
 }
 
-/* B. Besoins locaux — grille 2 colonnes, jamais des cards marketing. */
-.amiens-audiences {
-  margin-top: var(--space-xl);
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-lg);
+/* Fond DotWave : sous le contenu, sans interaction. */
+.amiens-page__section--wave {
+  position: relative;
 }
 
-@media (min-width: 700px) {
-  .amiens-audiences {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-lg) var(--space-xl);
+.amiens-page__section--wave > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.amiens-hero__note {
+  margin: var(--space-lg) 0 0 0;
+  padding-left: var(--space-sm);
+  border-left: 2px solid var(--color-accent);
+  max-width: 52ch;
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+/* B. Offres : la première, prioritaire localement, prend toute la largeur. */
+.amiens-offers,
+.amiens-demos,
+.amiens-steps {
+  list-style: none;
+  margin: var(--space-lg) 0 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+.amiens-offer {
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.amiens-offer--featured {
+  border-top: 2px solid var(--color-accent);
+}
+
+.amiens-offer__audience,
+.amiens-tag {
+  display: block;
+  margin: 0 0 var(--space-xs) 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.amiens-offer__title,
+.amiens-client__title,
+.amiens-demos__title,
+.amiens-step__title {
+  margin: 0 0 var(--space-xs) 0;
+  font-size: 1.25rem;
+}
+
+.amiens-offer__text {
+  max-width: 56ch;
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 800px) {
+  .amiens-offers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .amiens-offer--featured {
+    grid-column: 1 / -1;
   }
 }
 
-.amiens-audience {
+/* C. Preuves */
+.amiens-client {
+  margin-top: var(--space-lg);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .amiens-client {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+}
+
+.amiens-client__media,
+.amiens-demo {
+  display: block;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-surface);
+  transition: border-color 200ms ease;
+}
+
+.amiens-client__media:hover,
+.amiens-demo:hover {
+  border-color: var(--color-accent);
+}
+
+.amiens-client__img,
+.amiens-demo__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.amiens-client__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.amiens-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.amiens-demos__title {
+  margin-top: var(--space-xl);
+}
+
+.amiens-demos__intro {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 640px) {
+  .amiens-demos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .amiens-demos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.amiens-demos li {
+  display: flex;
+}
+
+.amiens-demo {
+  width: 100%;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.amiens-demo:hover {
+  color: var(--color-text);
+}
+
+.amiens-demo__media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.amiens-demo__media picture {
+  display: block;
+  height: 100%;
+}
+
+.amiens-demo__img {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.amiens-demo__body {
+  display: block;
+  padding: var(--space-sm);
+}
+
+.amiens-demo__name,
+.amiens-demo__activity,
+.amiens-demo__text {
+  display: block;
+}
+
+.amiens-demo__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.amiens-demo__activity {
+  margin-bottom: var(--space-xs);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.amiens-demo__text {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+.amiens-more {
+  margin: var(--space-md) 0 0 0;
+}
+
+.amiens-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* D. Méthode */
+@media (min-width: 640px) {
+  .amiens-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .amiens-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.amiens-step {
   border-top: 2px solid var(--color-accent-deep);
   padding-top: var(--space-sm);
 }
 
-.amiens-audience__label {
+.amiens-step__num {
   display: block;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--color-text);
   margin-bottom: var(--space-xs);
-}
-
-.amiens-audience__text {
-  margin: 0;
-  font-size: 0.9375rem;
-  max-width: 32ch;
-}
-
-/* C. Ce que le studio peut construire — liste compacte à puces "·", même
-   idiome que `.contact-needs` (CS-S11C) : cohérence de langage "liens
-   rapides" déjà établie sur le site. */
-.amiens-services {
-  list-style: none;
-  margin: var(--space-lg) 0 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.amiens-services li {
-  display: flex;
-  align-items: center;
-}
-
-.amiens-services li:not(:last-child)::after {
-  content: "·";
-  margin-inline: var(--space-sm);
-  color: var(--color-border-strong);
-}
-
-.amiens-services a {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.0625rem;
-  color: var(--color-text);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
 }
 
-.amiens-services a:hover,
-.amiens-services a:focus-visible {
-  color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
-}
-
-/* E. Preuves */
-.amiens-proof__text {
-  margin: var(--space-lg) 0 0 0;
-  max-width: 62ch;
+.amiens-step__title {
   font-size: 1.0625rem;
 }
 
-.amiens-proof__links {
-  margin-top: var(--space-md);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-/* G. Zone — note de clôture, jamais une promesse de déplacement
-   systématique (prompt §4G). */
-.amiens-zone {
-  max-width: 56ch;
+.amiens-step__text {
   margin: 0;
   font-size: 0.9375rem;
   color: var(--color-text-secondary);
+}
+
+/* CS-R06B.2 — fonds repris de la Home, limités à `.amiens-page--signature`
+   (les pages /regions/ partagent ce fichier mais ne portent pas cette classe). */
+
+/* Halo Ember : formule de `.home-hero` (home.css). */
+.amiens-page--signature .amiens-halo {
+  background: radial-gradient(circle at 50% 30%, rgba(228, 95, 54, 0.14), rgba(228, 95, 54, 0) 60%);
+}
+
+/* Le Hero étant dans `.amiens-halo`, la section suivante devient la première de son parent :
+   on lui rend sa bordure supérieure. */
+.amiens-page--signature .amiens-halo + .amiens-page__section {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Sections à points : même empilement que les hôtes DotWave de la Home. */
+.amiens-page--signature .amiens-page__section--wave {
+  isolation: isolate;
+}
+
+/* Sections transparentes : voile de `.home-approach` / `.home-method`. */
+.amiens-page--signature .amiens-page__section--veil {
+  position: relative;
+  z-index: 0;
+}
+
+.amiens-page--signature .amiens-page__section--veil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.12);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* CS-R06B.3 — raccord CTA / pied de page : même règle que la Home et les pages services
+   (la marge générique de `footer`, global.css, s'ajoutait sous la dernière section). */
+main:has(.amiens-page--signature) + footer {
+  margin-top: 0;
+}
+
+/* CS-R06B.4 — Hero à deux colonnes : mêmes proportions que `.about-hero-layout` (a-propos.css). */
+.amiens-page--signature .amiens-hero__layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .amiens-page--signature .amiens-hero__layout {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+}
+
+@media (min-width: 1200px) {
+  .amiens-page--signature .amiens-hero__layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
+/* CS-R06B.4 — liens vers les pages régionales. */
+.amiens-page--signature .amiens-regions__group {
+  margin: var(--space-lg) 0 var(--space-sm) 0;
+  font-size: 1.0625rem;
+}
+
+.amiens-page--signature .amiens-regions__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+}
+
+@media (min-width: 360px) {
+  .amiens-page--signature .amiens-regions__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .amiens-page--signature .amiens-regions__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.amiens-page--signature .amiens-regions__list li {
+  display: flex;
+}
+
+.amiens-page--signature .amiens-regions__list a {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.amiens-page--signature .amiens-regions__list a:hover {
+  border-color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amiens-client__media,
+  .amiens-demo {
+    transition: none;
+  }
 }

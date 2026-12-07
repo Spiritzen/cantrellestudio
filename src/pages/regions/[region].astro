@@ -1,0 +1,248 @@
+---
+// CS-R06B.1 — gabarit des 18 pages régionales. Contenu : src/data/regions.ts.
+// Indexation : src/data/regionStatus.mjs (noindex tant que la page n'est pas approuvée).
+// CS-R06B.5 : même habillage que la page Amiens, par réutilisation de ses classes
+// (`amiens-page--signature` : halo, voiles, points, Hero à deux colonnes, raccord pied de page)
+// et de ses composants (PageFilaments, ExpertiseDotWave, StudioVenn). amiens.css non modifié.
+// Sections sous le Hero : alternance stricte points / voile, CTA à points.
+import { Picture } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import SectionHeading from "../../components/ui/SectionHeading.astro";
+import ActionLink from "../../components/ui/ActionLink.astro";
+import ServiceBreadcrumb from "../../components/services/ServiceBreadcrumb.astro";
+import ServiceHero from "../../components/services/ServiceHero.astro";
+import ServiceCta from "../../components/services/ServiceCta.astro";
+import ExpertiseDotWave from "../../components/motion/ExpertiseDotWave.astro";
+import PageFilaments from "../../components/hero/PageFilaments";
+import StudioVenn from "../../components/ui/StudioVenn.astro";
+import { regions, type Region, type ProofId } from "../../data/regions";
+import { APPROVED_REGIONS } from "../../data/regionStatus.mjs";
+import { projectMedia } from "../../data/projectMedia";
+import { withBase } from "../../utils/paths";
+import belkhirHero from "../../assets/projects/site-professionnelle/belkhir-hero.webp";
+import "../../styles/services.css";
+import "../../styles/amiens.css";
+import "../../styles/regions.css";
+
+export function getStaticPaths() {
+  return regions.map((region) => ({ params: { region: region.slug }, props: { region } }));
+}
+
+interface Props {
+  region: Region;
+}
+
+const { region } = Astro.props;
+
+const proofs: Record<ProofId, { title: string; status: string; image: ImageMetadata; alt: string }> = {
+  "belkhir-depannage": {
+    title: "Belkhir Dépannage",
+    status: "Projet client · En ligne · Hauts-de-France",
+    image: belkhirHero,
+    alt: "Capture de la page d'accueil du site Belkhir Dépannage",
+  },
+  sereno: {
+    title: "Sereno",
+    status: "Projet du studio · MVP SaaS",
+    image: projectMedia.sereno.primary,
+    alt: projectMedia.sereno.primaryAlt,
+  },
+  agencyos: {
+    title: "AgencyOS",
+    status: "Projet du studio · démonstration publique hors ligne",
+    image: projectMedia.agencyos.primary,
+    alt: projectMedia.agencyos.primaryAlt,
+  },
+};
+const proof = proofs[region.proof.id];
+
+const offers = [
+  { label: "Site professionnel", href: "/sites-professionnels/", link: "Voir les sites professionnels" },
+  { label: "Application métier et SaaS", href: "/applications-metier-saas/", link: "Voir les applications métier" },
+  { label: "Développement sur mesure", href: "/developpement-sur-mesure/", link: "Voir le développement sur mesure" },
+];
+
+const steps = [
+  { title: "Premier échange", text: "Par téléphone ou par écrit." },
+  { title: "Cadrage", text: "Besoin, priorités, éléments à fournir." },
+  { title: "Proposition et devis", text: "Établis à partir du cadrage." },
+  { title: "Réalisation", text: "Par étapes que vous consultez à distance." },
+  { title: "Validation et mise en ligne", text: "Vos retours, les vérifications, puis la publication." },
+];
+
+const pageURL = new URL(Astro.url.pathname, Astro.site).toString();
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": `${pageURL}#webpage`,
+  url: pageURL,
+  name: region.title,
+  description: region.description,
+  inLanguage: "fr-FR",
+  publisher: { "@id": new URL("/#organization", Astro.site).toString() },
+};
+---
+
+<BaseLayout
+  title={region.title}
+  description={region.description}
+  noindex={!APPROVED_REGIONS.includes(region.slug)}
+  nofollow={false}
+>
+  <div class="amiens-page amiens-page--signature region-page">
+    <PageFilaments client:media="(min-width: 900px)" />
+    <div class="amiens-halo">
+    <Container>
+      <ServiceBreadcrumb current={region.name} parentLabel="Zones d'intervention" parentHref="/regions/" />
+    </Container>
+
+    <section class="amiens-page__section amiens-hero">
+      <Container>
+        <div class="amiens-hero__layout">
+          <div>
+        <ServiceHero
+          eyebrow="Studio indépendant basé à Amiens — accompagnement à distance"
+          title={region.h1}
+          lead={region.intro}
+          primaryLabel="Parlons de votre projet"
+          secondaryHref="#exemple"
+          secondaryLabel="Voir un exemple"
+        />
+          </div>
+          <StudioVenn />
+        </div>
+      </Container>
+    </section>
+    </div>
+
+    <section class="amiens-page__section amiens-page__section--soft amiens-page__section--wave" aria-labelledby="region-offers-title">
+      <ExpertiseDotWave />
+      <Container>
+        <SectionHeading id="region-offers-title" eyebrow="Les offres" title="Trois points de départ possibles." />
+        <ul class="amiens-offers">
+          {region.uses.map((use, i) => (
+            <li class:list={["amiens-offer", i === 0 && "amiens-offer--featured"]}>
+              <p class="amiens-offer__audience">{offers[i].label}</p>
+              <h3 class="amiens-offer__title">{use.title}</h3>
+              <p class="amiens-offer__text">{use.text}</p>
+              <ActionLink href={offers[i].href} variant="text">{offers[i].link}</ActionLink>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+
+    <section class="amiens-page__section amiens-page__section--veil" aria-labelledby="region-guide-title">
+      <Container>
+        <SectionHeading id="region-guide-title" eyebrow="Repères pratiques" title={region.guide.title} />
+        <ul class="region-guide">
+          {region.guide.points.map((point) => (
+            <li class="amiens-step">
+              <h3 class="amiens-step__title">{point.title}</h3>
+              <p class="amiens-step__text">{point.text}</p>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+
+    <section id="exemple" class="amiens-page__section amiens-page__section--soft amiens-page__section--wave" aria-labelledby="region-proof-title">
+      <ExpertiseDotWave />
+      <Container>
+        <SectionHeading id="region-proof-title" eyebrow="Réalisation" title="Un exemple pour juger sur pièces." />
+        <article class="amiens-client">
+          <div class="amiens-client__media">
+            <Picture
+              src={proof.image}
+              alt={proof.alt}
+              formats={["avif", "webp"]}
+              fallbackFormat="webp"
+              widths={[320, 640, 900]}
+              sizes="(min-width: 900px) 640px, calc(100vw - 3rem)"
+              loading="lazy"
+              decoding="async"
+              class="amiens-client__img"
+            />
+          </div>
+          <div class="amiens-client__content">
+            <p class="amiens-tag">{proof.status}</p>
+            <h3 class="amiens-client__title">{proof.title}</h3>
+            <p>{region.proof.why}</p>
+            <ActionLink href={`/realisations/${region.proof.id}/`} variant="secondary">Lire l'étude de cas</ActionLink>
+          </div>
+        </article>
+      </Container>
+    </section>
+
+    <section class="amiens-page__section amiens-page__section--veil" aria-labelledby="region-steps-title">
+      <Container>
+        <SectionHeading id="region-steps-title" eyebrow="Travailler à distance" title="Les cinq étapes du projet." intro={region.collaboration} />
+        <ol class="amiens-steps">
+          {steps.map((step, i) => (
+            <li class="amiens-step">
+              <span class="amiens-step__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <h3 class="amiens-step__title">{step.title}</h3>
+              <p class="amiens-step__text">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="amiens-more"><ActionLink href="/methode/" variant="text">Découvrir la méthode</ActionLink></p>
+      </Container>
+    </section>
+
+    <section class="amiens-page__section amiens-page__section--soft amiens-page__section--wave" aria-labelledby="region-faq-title">
+      <ExpertiseDotWave />
+      <Container>
+        <SectionHeading id="region-faq-title" eyebrow="Questions utiles" title="Ce qu'il est utile de savoir." />
+        <div class="service-faq">
+          {region.faq.map((item) => (
+            <details>
+              <summary>{item.title}</summary>
+              <p>{item.text}</p>
+            </details>
+          ))}
+        </div>
+      </Container>
+    </section>
+
+    <section class="amiens-page__section amiens-page__section--veil amiens-regions" aria-labelledby="region-coverage-title">
+      <Container>
+        <SectionHeading
+          id="region-coverage-title"
+          eyebrow="Couverture régionale"
+          title={`Votre projet numérique ${region.locative}.`}
+          intro={`Basé à Amiens, le studio peut accompagner à distance les entreprises ${region.locative}. Les communes affichées sont des exemples : la liste n'est pas limitative.`}
+        />
+        <h3 class="amiens-regions__group">{region.coverage.title}</h3>
+        <p class="region-coverage__text">{region.coverage.text}</p>
+        <ul class="amiens-regions__list region-cities">
+          {region.coverage.cities.map((city) => (
+            <li><span>{city}</span></li>
+          ))}
+        </ul>
+        {region.slug === "hauts-de-france" && (
+          <p class="amiens-more">
+            <a class="amiens-link" href={withBase("/developpement-web-amiens/")}>Voir la page du développeur web à Amiens</a>
+          </p>
+        )}
+      </Container>
+    </section>
+
+    <section class="amiens-page__section amiens-page__section--soft amiens-page__section--wave" aria-labelledby="region-cta-title">
+      <ExpertiseDotWave />
+      <Container>
+        <ServiceCta
+          headingId="region-cta-title"
+          eyebrow={`Votre projet ${region.locative}`}
+          title="Parlons de votre projet."
+          text="Décrivez votre activité et ce que vous voulez améliorer : un cahier des charges complet n'est pas nécessaire."
+          secondaryHref="mailto:contact@cantrelle-studio.com"
+          secondaryLabel="Écrire un e-mail"
+        />
+        <p class="region-back"><a href={withBase("/regions/")}>Toutes les zones d'intervention</a></p>
+      </Container>
+    </section>
+  </div>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(pageSchema)} />
+</BaseLayout>

@@ -1,29 +1,17 @@
 ---
-// Landing locale — CS-S12D. Axe SEO LOCAL (Amiens / Hauts-de-France),
-// complémentaire au positionnement national existant — jamais un
-// remplacement (prompt §1 : "le local est un levier, pas une limite").
+// Landing locale Amiens — CS-S12D, refondue en CS-R06B : page commerciale
+// (offres, preuves, méthode, questions). Positionnement local uniquement ; le
+// reste du site reste national.
 //
-// JUSTIFICATION DE CRÉATION (prompt §3, "évaluer AVANT de créer") :
-// contenu réellement spécifique et utile disponible sans rien inventer —
-// Sébastien est réellement basé à Amiens (fait fourni par le prompt),
-// l'étude de cas Belkhir Dépannage mentionne déjà, dans son contenu
-// existant et validé (projectMedia.ts, alt text des captures), une zone
-// d'intervention client couvrant les Hauts-de-France — jamais présentée
-// ici comme un projet livré "à Amiens" spécifiquement, seulement comme un
-// projet ancré dans la même région. Aucun autre client local inventé.
+// RÈGLES DE CONTENU : aucun accueil physique, déplacement, horaire, tarif,
+// délai chiffré, maintenance ni propriété annoncés (non confirmés). Belkhir
+// Dépannage est le seul projet client ; les 3 autres exemples sont des
+// maquettes, étiquetées comme telles. Données des maquettes reprises de
+// sites-professionnels.astro (même texte, mêmes images, mêmes liens).
 //
-// COMPOSANTS RÉUTILISÉS tels quels (génériques) : ServiceBreadcrumb,
-// ServiceHero, ServiceCta — `services.css` EST importé explicitement
-// (leçon CS-S11A/CS-S11B/hotfix). `ServiceCta` reçoit `headingId` (hotfix
-// CS-S11D) pour un `aria-labelledby` valide.
-//
-// STRUCTURED DATA : `BreadcrumbList` hérité automatiquement de
-// `ServiceBreadcrumb` (mécanisme CS-S12A, aucune ligne de plus ici).
-// AUCUN `LocalBusiness`/`ProfessionalService`/`PostalAddress` — interdit
-// tant que l'adresse professionnelle et le statut ne sont pas finalisés
-// (CS-S12C, toujours vrai). OpenGraph : fallback global CS-S12B, aucun
-// visuel dédié créé (prompt §15 : "ne pas créer un visuel OG local dédié
-// maintenant").
+// STRUCTURED DATA : `BreadcrumbList` hérité de `ServiceBreadcrumb`. Aucun
+// `LocalBusiness` ni `FAQPage`.
+import { Picture } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "../components/ui/Container.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
@@ -31,127 +19,328 @@ import ActionLink from "../components/ui/ActionLink.astro";
 import ServiceBreadcrumb from "../components/services/ServiceBreadcrumb.astro";
 import ServiceHero from "../components/services/ServiceHero.astro";
 import ServiceCta from "../components/services/ServiceCta.astro";
+import ExpertiseDotWave from "../components/motion/ExpertiseDotWave.astro";
+import PageFilaments from "../components/hero/PageFilaments";
+import StudioVenn from "../components/ui/StudioVenn.astro";
+import { regions } from "../data/regions";
+import { APPROVED_REGIONS, HUB_APPROVED } from "../data/regionStatus.mjs";
 import { withBase } from "../utils/paths";
+import belkhirHero from "../assets/projects/site-professionnelle/belkhir-hero.webp";
+import h2eauDesktop from "../assets/projects/site-professionnelle/h2eau.webp";
+import beautyLaiDesktop from "../assets/projects/site-professionnelle/beauty-lai-desktop.webp";
+import nolyaDesktop from "../assets/projects/site-professionnelle/nolya-desktop.webp";
 import "../styles/services.css";
 import "../styles/amiens.css";
 
-const audiences = [
-  { label: "PME", text: "Un outil métier ou une application à faire évoluer sans repartir de zéro." },
-  { label: "TPE", text: "Un site professionnel ou une solution simple, dimensionnée au bon niveau." },
-  { label: "Indépendants & artisans", text: "Une présence en ligne claire, pensée pour être trouvée et comprise." },
-  { label: "Porteurs de projet", text: "Une idée encore à cadrer, avant de parler technologie." },
+// CS-R06B.4 — liens vers les pages régionales approuvées (source : regions.ts + regionStatus.mjs).
+const openRegions = regions.filter((r) => APPROVED_REGIONS.includes(r.slug));
+const regionGroups = [
+  { title: "France métropolitaine", items: openRegions.filter((r) => r.area === "metropole") },
+  { title: "Outre-mer", items: openRegions.filter((r) => r.area === "outre-mer") },
+].filter((group) => group.items.length > 0);
+
+const offers = [
+  {
+    title: "Sites internet professionnels",
+    audience: "Artisans, commerces, indépendants, PME",
+    text: "Un site qui explique clairement votre activité, rassure avec vos réalisations et permet de vous contacter simplement depuis un téléphone.",
+    href: "/sites-professionnels/",
+    link: "Voir les sites professionnels",
+    featured: true,
+  },
+  {
+    title: "Applications métier et SaaS",
+    audience: "Quand les tableurs ne suffisent plus",
+    text: "Un outil pour organiser vos données et vos opérations : devis, facturation ou suivi de projets, par exemple, selon votre besoin.",
+    href: "/applications-metier-saas/",
+    link: "Voir les applications métier",
+  },
+  {
+    title: "Développement sur mesure",
+    audience: "Un existant à faire évoluer",
+    text: "Automatiser une tâche répétitive, connecter des outils, créer une interface ou faire évoluer une solution en place, après étude de la faisabilité.",
+    href: "/developpement-sur-mesure/",
+    link: "Voir le développement sur mesure",
+  },
 ];
 
-const services = [
-  { label: "Applications métier & SaaS", href: "/applications-metier-saas/" },
-  { label: "Sites professionnels", href: "/sites-professionnels/" },
-  { label: "Développement sur mesure", href: "/developpement-sur-mesure/" },
+const demos = [
+  {
+    id: "h2eau",
+    title: "H2eau",
+    activity: "Plomberie et recherche de fuite",
+    description: "Un parcours centré sur l'urgence : repérer le symptôme, comprendre l'intervention, contacter vite.",
+    href: "https://spiritzen.github.io/H2eau/",
+    image: h2eauDesktop,
+    imageAlt: "Capture de la page d'accueil de la maquette H2eau",
+  },
+  {
+    id: "beauty-lai",
+    title: "Beauty Laï",
+    activity: "Institut de beauté",
+    description: "Une vitrine élégante pour présenter les soins et les tarifs, puis mener vers la réservation sur Planity.",
+    href: "https://spiritzen.github.io/beauty-lai/",
+    image: beautyLaiDesktop,
+    imageAlt: "Capture de la maquette Beauty Laï : section « Un moment pour vous » avec photos de l'institut",
+  },
+  {
+    id: "nolya",
+    title: "Nolya Café",
+    activity: "Café",
+    description: "Une vitrine chaleureuse pour découvrir le lieu, consulter la carte et retrouver horaires et infos pratiques.",
+    href: "https://spiritzen.github.io/nolya/",
+    image: nolyaDesktop,
+    imageAlt: "Capture de la page d'accueil de la maquette Nolya Café",
+  },
+];
+
+const steps = [
+  { title: "Premier échange", text: "Comprendre votre activité et votre projet." },
+  { title: "Cadrage", text: "Préciser le besoin, les priorités et le périmètre." },
+  { title: "Proposition et devis", text: "Établis à partir de ce cadrage." },
+  { title: "Réalisation", text: "Construire par étapes, avec un périmètre lisible." },
+  { title: "Validation et mise en ligne", text: "Vérifier le comportement, l'affichage mobile et l'accessibilité, puis publier." },
+];
+
+const questions = [
+  {
+    q: "Quels projets accompagnez-vous ?",
+    a: "Des sites internet professionnels, des applications métier et des développements sur mesure, pour des artisans, commerces, indépendants, PME et porteurs de projet.",
+  },
+  {
+    q: "Faut-il un cahier des charges pour commencer ?",
+    a: "Non. Décrivez votre activité et ce que vous voulez améliorer : le reste se précise pendant le premier échange et le cadrage.",
+  },
+  {
+    q: "Peut-on travailler à distance ?",
+    a: "Oui, les projets peuvent être menés à distance partout en France.",
+  },
+  {
+    q: "En combien de temps le projet peut-il être réalisé ?",
+    a: "Le calendrier est défini en fonction du périmètre et des besoins, lors du cadrage.",
+  },
 ];
 ---
 
 <BaseLayout
-  title="Développement web & applications sur mesure à Amiens | Cantrelle Studio"
-  description="Cantrelle Studio conçoit à Amiens des applications métier, SaaS, sites professionnels et solutions web sur mesure pour PME, indépendants et porteurs de projets."
+  title="Création de sites internet à Amiens | Cantrelle Studio"
+  description="Développeur web indépendant à Amiens, je conçois des sites internet professionnels, applications métier et solutions sur mesure. Parlons de votre projet."
 >
-  <div class="amiens-page">
+  <div class="amiens-page amiens-page--signature">
+    <!-- CS-R06B.2 : vagues de la Home sans les sphères (composant des pages services, desktop uniquement). -->
+    <PageFilaments client:media="(min-width: 900px)" />
+    <!-- Le halo part de l'en-tête, comme sur la Home : il couvre le fil d'Ariane et le Hero. -->
+    <div class="amiens-halo">
     <Container>
       <ServiceBreadcrumb current="Amiens" />
     </Container>
 
     <!-- A. HERO -->
-    <section class="amiens-page__section">
+    <section class="amiens-page__section amiens-hero">
       <Container>
+        <div class="amiens-hero__layout">
+          <div>
         <ServiceHero
-          eyebrow="Amiens"
-          title="Conception & développement sur mesure à Amiens."
-          lead="Cantrelle Studio conçoit et développe, depuis Amiens, des applications métier, des SaaS, des sites professionnels et des solutions sur mesure — pour des structures locales comme pour des projets menés à distance partout en France."
-          secondaryHref="/methode/"
-          secondaryLabel="Découvrir la méthode"
+          eyebrow="Cantrelle Studio · Amiens"
+          title="Développeur web indépendant à Amiens"
+          lead="Sites internet professionnels, applications métier et solutions sur mesure : je conçois des outils numériques adaptés à votre activité, depuis Amiens et partout en France."
+          primaryLabel="Parlons de votre projet"
+          secondaryHref="#realisations-amiens"
+          secondaryLabel="Voir des exemples"
         />
-      </Container>
-    </section>
-
-    <!-- B. BESOINS LOCAUX -->
-    <section class="amiens-page__section amiens-page__section--soft" aria-labelledby="amiens-needs-title">
-      <Container>
-        <SectionHeading
-          id="amiens-needs-title"
-          eyebrow="Basé à Amiens"
-          title="Des besoins locaux, une méthode identique partout."
-          intro="PME, TPE, indépendants, artisans ou porteurs de projet : le point de départ reste le même — comprendre le besoin réel avant de choisir la solution technique."
-        />
-        <div class="amiens-audiences">
-          {audiences.map((item) => (
-            <div class="amiens-audience">
-              <span class="amiens-audience__label">{item.label}</span>
-              <p class="amiens-audience__text">{item.text}</p>
-            </div>
-          ))}
+        <p class="amiens-hero__note">
+          Sébastien Cantrelle, votre interlocuteur direct, du cadrage du besoin aux décisions techniques.
+        </p>
+          </div>
+          <StudioVenn />
         </div>
       </Container>
     </section>
+    </div>
 
-    <!-- C. CE QUE LE STUDIO PEUT CONSTRUIRE -->
-    <section class="amiens-page__section" aria-labelledby="amiens-services-title">
+    <!-- B. OFFRES -->
+    <section class="amiens-page__section amiens-page__section--soft amiens-page__section--wave" aria-labelledby="amiens-offers-title">
+      <ExpertiseDotWave />
       <Container>
         <SectionHeading
-          id="amiens-services-title"
-          eyebrow="Ce que le studio peut construire"
-          title="Trois points de départ possibles, selon votre besoin."
+          id="amiens-offers-title"
+          eyebrow="Les offres"
+          title="De quoi avez-vous besoin ?"
+          intro="Création de site internet à Amiens, application métier ou évolution d'un outil existant : trois réponses selon votre situation."
         />
-        <ul class="amiens-services">
-          {services.map((service) => (
-            <li>
-              <a href={withBase(service.href)}>{service.label}</a>
+        <ul class="amiens-offers">
+          {offers.map((offer) => (
+            <li class:list={["amiens-offer", offer.featured && "amiens-offer--featured"]}>
+              <p class="amiens-offer__audience">{offer.audience}</p>
+              <h3 class="amiens-offer__title">{offer.title}</h3>
+              <p class="amiens-offer__text">{offer.text}</p>
+              <ActionLink href={offer.href} variant="text">{offer.link}</ActionLink>
             </li>
           ))}
         </ul>
       </Container>
     </section>
 
-    <!-- E. PREUVES -->
-    <section class="amiens-page__section amiens-page__section--soft" aria-labelledby="amiens-proof-title">
+    <!-- C. PREUVES -->
+    <section id="realisations-amiens" class="amiens-page__section amiens-page__section--veil" aria-labelledby="amiens-proof-title">
       <Container>
         <SectionHeading
           id="amiens-proof-title"
-          eyebrow="Preuves"
-          title="Un exemple concret, ancré dans la région."
+          eyebrow="Savoir-faire"
+          title="Un projet client en ligne, et des maquettes pour se projeter."
         />
-        <p class="amiens-proof__text">
-          Belkhir Dépannage, projet client en ligne, est un service
-          d'intervention d'urgence actif dans les Hauts-de-France. L'étude de cas détaille la démarche&nbsp;:
-          qualification de l'urgence, vérification de zone d'intervention et parcours pensé mobile.
+
+        <article class="amiens-client">
+          <a
+            class="amiens-client__media"
+            href="https://belkhir-depannage-hdf.fr/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Voir le site en ligne Belkhir Dépannage (s'ouvre dans un nouvel onglet)"
+          >
+            <Picture
+              src={belkhirHero}
+              alt="Capture de la page d'accueil du site Belkhir Dépannage"
+              formats={["avif", "webp"]}
+              fallbackFormat="webp"
+              widths={[320, 640, 900, 1238]}
+              sizes="(min-width: 900px) 640px, calc(100vw - 3rem)"
+              loading="lazy"
+              decoding="async"
+              class="amiens-client__img"
+            />
+          </a>
+          <div class="amiens-client__content">
+            <p class="amiens-tag">Projet client · En ligne</p>
+            <h3 class="amiens-client__title">Belkhir Dépannage</h3>
+            <p>
+              Un site multi-pages pour un service de dépannage d'urgence dans les Hauts-de-France : une page par métier,
+              la vérification de la zone d'intervention et l'appel accessible en permanence sur mobile.
+            </p>
+            <div class="amiens-client__links">
+              <ActionLink href="/realisations/belkhir-depannage/" variant="secondary">Lire l'étude de cas</ActionLink>
+              <a class="amiens-link" href="https://belkhir-depannage-hdf.fr/" target="_blank" rel="noopener noreferrer">
+                Voir le site<span class="amiens-sr"> Belkhir Dépannage (nouvel onglet)</span> <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <h3 class="amiens-demos__title">Maquettes de démonstration</h3>
+        <p class="amiens-demos__intro">Des exemples d'approches selon le métier. Ce ne sont pas des projets livrés à des clients.</p>
+        <ul class="amiens-demos">
+          {demos.map((demo) => (
+            <li>
+              <a
+                class="amiens-demo"
+                href={demo.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-labelledby={`demo-${demo.id}-title demo-${demo.id}-sr`}
+                aria-describedby={`demo-${demo.id}-desc`}
+              >
+                <span class="amiens-demo__media">
+                  <Picture
+                    src={demo.image}
+                    alt={demo.imageAlt}
+                    formats={["avif", "webp"]}
+                    fallbackFormat="webp"
+                    widths={[320, 480, 640, 800]}
+                    sizes="(min-width: 900px) 380px, (min-width: 640px) 45vw, calc(100vw - 3rem)"
+                    loading="lazy"
+                    decoding="async"
+                    class="amiens-demo__img"
+                  />
+                </span>
+                <span class="amiens-demo__body">
+                  <span class="amiens-tag">Maquette de démonstration</span>
+                  <span class="amiens-demo__name" id={`demo-${demo.id}-title`}>{demo.title} <span aria-hidden="true">↗</span></span>
+                  <span class="amiens-demo__activity">{demo.activity}</span>
+                  <span class="amiens-demo__text" id={`demo-${demo.id}-desc`}>{demo.description}</span>
+                  <span class="amiens-sr" id={`demo-${demo.id}-sr`}>— maquette de démonstration, s'ouvre dans un nouvel onglet</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="amiens-more">
+          <ActionLink href="/sites-professionnels/" variant="text">Découvrir d'autres exemples de sites</ActionLink>
         </p>
-        <div class="amiens-proof__links">
-          <ActionLink href="/realisations/belkhir-depannage/" variant="secondary">
-            Voir l'étude de cas Belkhir Dépannage
-          </ActionLink>
-          <ActionLink href="/realisations/" variant="text">Voir toutes les réalisations</ActionLink>
+      </Container>
+    </section>
+
+    <!-- D. MÉTHODE -->
+    <section class="amiens-page__section amiens-page__section--soft amiens-page__section--wave" aria-labelledby="amiens-steps-title">
+      <ExpertiseDotWave />
+      <Container>
+        <SectionHeading id="amiens-steps-title" eyebrow="Comment commencer" title="Cinq étapes, du premier échange à la mise en ligne." />
+        <ol class="amiens-steps">
+          {steps.map((step, i) => (
+            <li class="amiens-step">
+              <span class="amiens-step__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <h3 class="amiens-step__title">{step.title}</h3>
+              <p class="amiens-step__text">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="amiens-more"><ActionLink href="/methode/" variant="text">Découvrir la méthode</ActionLink></p>
+      </Container>
+    </section>
+
+    <!-- E. QUESTIONS -->
+    <section class="amiens-page__section amiens-page__section--veil" aria-labelledby="amiens-faq-title">
+      <Container>
+        <SectionHeading id="amiens-faq-title" eyebrow="Questions utiles" title="Avant de me contacter." />
+        <div class="service-faq">
+          {questions.map((item) => (
+            <details>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
         </div>
       </Container>
     </section>
 
+    <!-- E bis. PAGES RÉGIONALES -->
+    {regionGroups.length > 0 && (
+      <section class="amiens-page__section amiens-page__section--veil amiens-regions" aria-labelledby="amiens-regions-title">
+        <Container>
+          <SectionHeading
+            id="amiens-regions-title"
+            eyebrow="Partout en France"
+            title="Votre projet, partout en France."
+            intro="Basé à Amiens, Cantrelle Studio accompagne les professionnels dans leurs projets numériques à distance, en métropole et en outre-mer. Retrouvez les pages dédiées à chaque région."
+          />
+          {regionGroups.map((group) => (
+            <Fragment>
+              <h3 class="amiens-regions__group">{group.title}</h3>
+              <ul class="amiens-regions__list">
+                {group.items.map((region) => (
+                  <li><a href={withBase(`/regions/${region.slug}/`)}>{region.name}</a></li>
+                ))}
+              </ul>
+            </Fragment>
+          ))}
+          {HUB_APPROVED && (
+            <p class="amiens-more"><ActionLink href="/regions/" variant="text">Voir toutes les régions</ActionLink></p>
+          )}
+        </Container>
+      </section>
+    )}
+
     <!-- F. CTA CONTACT -->
-    <section class="amiens-page__section" aria-labelledby="amiens-cta-title">
+    <section class="amiens-page__section amiens-page__section--soft amiens-page__section--wave" aria-labelledby="amiens-cta-title">
+      <ExpertiseDotWave />
       <Container>
         <ServiceCta
           headingId="amiens-cta-title"
           eyebrow="Un projet à Amiens ou ailleurs ?"
           title="Parlons de votre projet."
-          text="Application métier, SaaS, site professionnel ou besoin sur mesure : le premier échange sert à comprendre le contexte avant de parler solution technique."
-          secondaryHref="/methode/"
-          secondaryLabel="Découvrir la méthode"
+          text="Un premier échange pour comprendre votre activité et votre projet."
+          secondaryHref="mailto:contact@cantrelle-studio.com"
+          secondaryLabel="Écrire un e-mail"
         />
-      </Container>
-    </section>
-
-    <!-- G. ZONE -->
-    <section class="amiens-page__section amiens-page__section--soft">
-      <Container>
-        <p class="amiens-zone">
-          Basé à Amiens, Cantrelle Studio peut accompagner des projets locaux dans les Hauts-de-France ainsi que des
-          missions à distance partout en France.
-        </p>
       </Container>
     </section>
   </div>

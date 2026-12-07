@@ -27,23 +27,33 @@ import "../styles/home.css";
 // de marque, URL canonique réelle, langue — 3 faits déjà affichés ailleurs
 // sur le site (Header, `lang="fr"` de BaseLayout), aucune donnée juridique
 // ou locale inventée. Pas de `SearchAction` (aucune recherche sur site).
+// CS-R06A — URL canonique, identifiant stable de l'organisation et description (une seule source).
+const homeURL = new URL(withBase("/"), Astro.site).toString();
+const organizationId = `${homeURL}#organization`;
+const homeDescription =
+  "Cantrelle Studio conçoit des solutions numériques sur mesure : applications métier, SaaS, sites professionnels et outils adaptés à votre activité.";
+
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Cantrelle Studio",
-  url: new URL(withBase("/"), Astro.site).toString(),
+  url: homeURL,
   inLanguage: "fr-FR",
+  publisher: { "@id": organizationId },
 };
 
 // Organization : identité publique de l'entrepreneur. Volontairement SANS
-// adresse postale (adresse officielle réservée aux mentions légales), sans
-// logo ni réseaux sociaux (aucun asset/profil stable à ce jour).
+// adresse postale (adresse officielle réservée aux mentions légales) ni logo.
+// sameAs : uniquement la page entreprise officielle (CS-R06D-A2).
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": organizationId,
   name: "Cantrelle Studio",
+  description: homeDescription,
   legalName: "Sébastien Cantrelle (Cantrelle Studio)",
-  url: new URL(withBase("/"), Astro.site).toString(),
+  url: homeURL,
+  sameAs: ["https://www.linkedin.com/company/cantrelle-studio/"],
   email: "contact@cantrelle-studio.com",
   telephone: "+33629464593",
   identifier: { "@type": "PropertyValue", propertyID: "SIREN", value: "130239379" },
@@ -153,7 +163,7 @@ const capabilityGroups = [
 
 <BaseLayout
   title="Cantrelle Studio — Applications métier, SaaS & sites professionnels"
-  description="Cantrelle Studio conçoit des solutions numériques sur mesure : applications métier, SaaS, sites professionnels et outils adaptés à votre activité."
+  description={homeDescription}
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(websiteSchema)} />
   <script type="application/ld+json" is:inline set:html={JSON.stringify(organizationSchema)} />
