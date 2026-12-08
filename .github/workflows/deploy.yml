@@ -29,6 +29,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      # IndexNow (CS-R06D-B4A) : lecture du site public AVANT transfert, sans bloquer le déploiement.
+      - name: IndexNow - preparation
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/indexnow.mjs prepare --plan "$RUNNER_TEMP/indexnow-plan.json"
+
       - name: Deploy to LWS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
@@ -39,4 +46,11 @@ jobs:
           port: 21
           local-dir: ./dist/
           server-dir: /
+
+      # Uniquement après un transfert réussi ; un échec ici avertit sans invalider le déploiement.
+      - name: IndexNow - notification
+        if: success() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/indexnow.mjs notify --plan "$RUNNER_TEMP/indexnow-plan.json" --send
          
