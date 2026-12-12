@@ -1,60 +1,32 @@
-// useHeroBallModel — extraction geometry/material UNIQUES de BALL.glb,
-// voir PROMPT_CLAUDE_CODE_BALL_GLB_3_CORPS_TAILLES_ORIGINALES.txt.
-// Remplace HeroBallGlb.tsx (test A/B à 1 sphère, voir
-// PROMPT_CLAUDE_CODE_TEST_BALL_GLB_HERO.txt) désormais superflu : les 3
-// corps du Hero utilisent ce hook.
+// useHeroBallModel — CS-H08 (candidat expérimental). Fournit la geometry
+// PARTAGÉE des trois sphères du Hero. Depuis CS-H08, elle est générée
+// localement (THREE.SphereGeometry) au lieu d'être extraite de BALL.glb :
+// plus aucune requête réseau du GLB depuis le Hero (BALL.glb reste dans le
+// dépôt comme filet de sécurité, il n'est plus importé ici). Seul consommateur
+// : HeroSpheres.tsx. Le matériau du GLB n'était déjà pas utilisé.
 //
-// BALL.glb ne contient qu'un seul node/mesh ("Cube") et un seul matériau
-// PBR ("Material.001", vérifié dans le JSON du .glb — metalness ≈0.94,
-// roughness 0). Structure assez simple pour la solution la plus légère
-// suggérée par le prompt : PAS de scene.clone()/<Clone> — extraire UNE
-// SEULE FOIS la geometry et le material (useGLTF met déjà en cache le
-// chargement/parsing par URL : un seul fetch réseau quel que soit le
-// nombre d'appels de ce hook) puis les RÉUTILISER PAR RÉFÉRENCE sur
-// plusieurs <mesh> JSX distincts dans HeroSpheres.tsx — autant d'Object3D
-// différents (donc pas de conflit de parent unique) partageant la même
-// geometry/le même material (aucune duplication de buffers GPU ni de
-// texture).
-import { useMemo } from "react";
-import { useGLTF } from "@react-three/drei";
+// Normalisation équivalente à l'ancien code : HeroSpheres convertit les rayons
+// validés (LARGE/MEDIUM/SMALL_RADIUS) en scale = rayon / rawRadius. Le GLB
+// avait un rayon moyen de sommets de 0,99983 (mesuré) et une boundingSphere
+// de 1,00808 (utilisée comme rawRadius) : taille visuelle = 0,99983/1,00808
+// ≈ 0,9918 × rayon voulu. Pour conserver EXACTEMENT cette taille visuelle
+// sans toucher aux constantes de scène, la sphère générée a le rayon moyen
+// du GLB et `rawRadius` reste la valeur historique du GLB.
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import ballGlbUrl from "../../assets/3d/BALL.glb?url";
+
+const GLB_MEAN_VERTEX_RADIUS = 0.99983;
+const GLB_BOUNDING_RADIUS = 1.00808;
+const SEGMENTS = 64;
 
 export function useHeroBallModel() {
-  const { scene } = useGLTF(ballGlbUrl);
+  // Créée UNE fois par montage (jamais dans useFrame), partagée par référence
+  // entre les 3 <mesh> ; ce hook en est le seul propriétaire.
+  const geometry = useMemo(() => new THREE.SphereGeometry(GLB_MEAN_VERTEX_RADIUS, SEGMENTS, SEGMENTS), []);
 
-  return useMemo(() => {
-    let geometry: THREE.BufferGeometry | null = null;
-    let material: THREE.Material | THREE.Material[] | null = null;
+  // Libération au démontage uniquement (three réalloue les buffers GPU si la
+  // géométrie est de nouveau rendue, donc sans risque en StrictMode).
+  useEffect(() => () => geometry.dispose(), [geometry]);
 
-    scene.traverse((child) => {
-      if (geometry) return; // un seul mesh dans ce GLB, mais robuste si ça change un jour
-      const mesh = child as THREE.Mesh;
-      if (mesh.isMesh) {
-        geometry = mesh.geometry;
-        material = mesh.material;
-      }
-    });
-
-    if (!geometry || !material) {
-      throw new Error("useHeroBallModel: aucun mesh trouvé dans BALL.glb");
-    }
-    // Casts explicites : geometry/material sont assignés dans la closure
-    // de scene.traverse ci-dessus, le contrôle de flux de TS ne les
-    // renarrowe pas au-delà du bloc — la garde runtime juste au-dessus
-    // suffit à garantir leur présence ici.
-    const foundGeometry = geometry as THREE.BufferGeometry;
-    const foundMaterial = material as THREE.Material | THREE.Material[];
-
-    // Bounding sphere du mesh BRUT (avant toute mise à l'échelle) —
-    // calculée une seule fois par scène chargée (deps = [scene], jamais
-    // par frame). Convertit les anciens rayons validés (LARGE/MEDIUM/
-    // SMALL_RADIUS, HeroSpheres.tsx) en scale à appliquer par sphère.
-    foundGeometry.computeBoundingSphere();
-    const rawRadius =
-      foundGeometry.boundingSphere && foundGeometry.boundingSphere.radius > 0 ? foundGeometry.boundingSphere.radius : 1;
-
-    return { geometry: foundGeometry, material: foundMaterial, rawRadius };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene]);
+  return { geometry, rawRadius: GLB_BOUNDING_RADIUS };
 }

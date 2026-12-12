@@ -448,9 +448,9 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
       new THREE.MeshStandardMaterial({ color, metalness, roughness, envMapIntensity });
     return {
       // Soleil : masse principale, graphite légèrement chaud, reflets plus présents.
-      large: make("#7C818A", 0.92, 0.36, 3.3),
+      large: make("#7C818A", 0.92, 0.32, 3.3),
       // Terre : graphite neutre équilibré.
-      medium: make("#80868F", 0.9, 0.36, 3.2),
+      medium: make("#80868F", 0.9, 0.4, 3.2),
       // Lune : plus froide, plus mate, un peu plus sombre.
       small: make("#60666E", 0.84, 0.5, 2.5),
     };
