@@ -36,7 +36,7 @@
 // directe dans useFrame est plus simple et se fige naturellement dès que
 // le frameloop passe en "demand", cf. HeroScene.tsx).
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, Line } from "@react-three/drei";
 import * as THREE from "three";
 // HOME ORBITAL V2 — l'environnement photographique (HeroEnvironmentImage.tsx,
@@ -55,7 +55,7 @@ interface HeroSpheresProps {
   reducedMotion: boolean;
   /** Pointeur "souris fine" détecté (desktop) : autorise l'influence pointeur. */
   pointerEnabled: boolean;
-  pointerRef: React.RefObject<{ x: number; y: number }>;
+  pointerRef: React.RefObject<{ x: number; y: number; active?: boolean }>;
   /** V2 ANCRAGE RESPONSIVE 3D ÉTAPE 2 — ancre mesurée sur `.home-hero__stage`
    * (voir HeroScene.tsx) : centre réel de la colonne droite du Hero, plus
    * la hauteur du header. `null` tant que la première mesure n'est pas
@@ -73,6 +73,10 @@ interface HeroSpheresProps {
 const IVORY = "#F1EFE8";
 const EMBER = "#E45F36";
 const NEUTRAL_SECONDARY = "#A5A8AE";
+// CS-H02 — reflet cuivre = accent-soft officiel (--color-accent-soft).
+const COPPER = "#FF8A5C";
+const SOFT_EDGE = 0.3; // fraction du panneau consacrée au fondu des bords
+const ENV_FILL_INTENSITY = 0.28;
 
 // HOME ORBITAL V2 — réaction globale très légère de la scène au pointeur
 // (yaw/pitch d'un groupe parent, jamais cumulée : cible proportionnelle à la
@@ -133,6 +137,17 @@ const REPULSION_MARGIN = 0.16;
 // vitesse) n'est ni remplacée ni court-circuitée, seule son amplitude
 // spatiale varie temporairement.
 const HERO_SIZE_FACTOR = 0.8;
+
+// CS-H06 — CADRAGE GRANDS ÉCRANS. Le Hero DOM fait ~700 px de haut quelle que
+// soit la fenêtre, alors que la scène (fixed plein viewport) grandit avec la
+// HAUTEUR de la fenêtre : au-delà de ~1080 px de haut, Terre/Lune (et le
+// Soleil à 1440 px de haut) passaient derrière la section suivante, opaque.
+// Au-dessus de cette hauteur de référence UNIQUEMENT, le rig est réduit de
+// REF_H/hauteur et remonté de SHIFT × (hauteur - REF_H) pixels ; l'effet
+// s'estompe avec le progress de scroll (le recentrage de fond reste celui
+// d'origine). À ≤ 1080 px de haut : facteur 1, décalage 0 = comportement H05.
+const FIT_REF_HEIGHT = 1080;
+const FIT_SHIFT_UP = 0.5;
 
 // Sphère 1 — LA GROSSE ("le soleil") : centre de gravité du système.
 // CS-S6E — la dérive 3 axes quasi imperceptible de CS-S6D ("elle ne
@@ -237,7 +252,67 @@ function orbitOffset(radius: number, angle: number, tiltAxis: THREE.Vector3, til
   return out;
 }
 
+// --- CS-H03 — TRACÉS D'ORBITES (Terre autour du Soleil, Lune autour de la Terre)
+// Cercle unitaire plat (plan XY), fermé, échantillonné une fois. Il reçoit
+// exactement l'inclinaison de l'orbite correspondante (même axe/angle que
+// orbitOffset, qui fait out.applyAxisAngle(axe, angle) = rotation par ce
+// quaternion) ; son échelle uniforme = rayon orbital effectif de la frame
+// (heroFactor × énergie), sa position = centre actuel du parent. Les tracés
+// vivent DANS le groupe du rig : ils héritent donc de sa translation, de son
+// échelle et de la réaction au curseur sans aucune transformation dupliquée.
+const ORBIT_SEGMENTS = 128;
+const ORBIT_A_COLOR = COPPER; // Terre autour du Soleil
+const ORBIT_B_COLOR = IVORY; // Lune autour de la Terre
+const ORBIT_A_OPACITY = 0.16;
+const ORBIT_B_OPACITY = 0.10;
+const ORBIT_A_QUATERNION = new THREE.Quaternion().setFromAxisAngle(MEDIUM_TILT_AXIS, MEDIUM_TILT_ANGLE);
+const ORBIT_B_QUATERNION = new THREE.Quaternion().setFromAxisAngle(SMALL_TILT_AXIS, SMALL_TILT_ANGLE);
+
+// --- CS-H04 — MAGNÉTISME DE LA TERRE AU CURSEUR ---------------------------
+// Attraction ANGULAIRE (tangentielle) : le curseur n'ajoute jamais de vecteur
+// XY à la Terre ; il décale temporairement et de façon bornée son ANGLE sur
+// son orbite (même centre, même rayon, même plan => elle reste sur le tracé A).
+// Le Soleil ne suit pas la souris ; la Lune garde sa rotation nominale autour
+// de la position réelle de la Terre. Variante retenue : voir rapport H04.
+const MAG_MAX_PHASE = 0.12; // rad (~7°) — borne de l'écart angulaire
+const MAG_LAMBDA = 3; // lissage (damp, indépendant du framerate)
+const MAG_MAX_RATE = 0.15; // rad/s — vitesse max de variation du décalage
+const MAG_INNER_PX = 140; // pleine influence en deçà (px CSS)
+const MAG_OUTER_PX = 240; // influence nulle au-delà (fade smoothstep)
+const MAG_PULL_PX = 120; // distance tangentielle pour saturer la tirée
+const MAG_TANGENT_MIN_PX = 20; // px/rad : en deçà, orbite vue de chant => atténuation
+const MAG_EPS = 0.05; // rad, pas d'échantillonnage de la tangente écran
+const MAG_MAX_DELTA = 1 / 20; // s, borne du delta (reprise après onglet caché)
+const _magLocal = new THREE.Vector3();
+const _magA = new THREE.Vector3();
+const _magB = new THREE.Vector3();
+const _magOff = new THREE.Vector3();
+const smoothstep01 = (edge0: number, edge1: number, x: number) => {
+  const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/** Point de l'orbite nominale de la Terre à `angle`, projeté en pixels CSS
+ * (rig.matrixWorld doit être à jour). Fonction de module : aucune closure ni
+ * allocation par frame. */
+function projectEarthPoint(
+  angle: number,
+  radius: number,
+  center: THREE.Vector3,
+  rig: THREE.Object3D,
+  camera: THREE.Camera,
+  sw: number,
+  sh: number,
+  out: THREE.Vector3,
+) {
+  orbitOffset(radius, angle, MEDIUM_TILT_AXIS, MEDIUM_TILT_ANGLE, _magOff);
+  out.copy(center).add(_magOff).applyMatrix4(rig.matrixWorld).project(camera);
+  out.x = (out.x * 0.5 + 0.5) * sw;
+  out.y = (0.5 - out.y * 0.5) * sh;
+}
+
 export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef, heroAnchor }: HeroSpheresProps) {
+  const invalidate = useThree((s) => s.invalidate);
   const rigRef = useRef<THREE.Group>(null);
   const pointerGroupRef = useRef<THREE.Group>(null);
   const pointerYaw = useRef(0);
@@ -246,6 +321,31 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
   const largeMeshRef = useRef<THREE.Mesh>(null);
   const mediumMeshRef = useRef<THREE.Mesh>(null);
   const smallMeshRef = useRef<THREE.Mesh>(null);
+  // CS-H03 — tracés d'orbites (voir ORBIT_* ci-dessus).
+  const orbitARef = useRef<THREE.LineLoop>(null);
+  const orbitBRef = useRef<THREE.LineLoop>(null);
+  const magPhase = useRef(0); // CS-H04 — décalage angulaire magnétique de la Terre (rad)
+  const orbitGeometry = useMemo(() => {
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i < ORBIT_SEGMENTS; i++) {
+      const a = (i / ORBIT_SEGMENTS) * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a), Math.sin(a), 0));
+    }
+    return new THREE.BufferGeometry().setFromPoints(pts);
+  }, []);
+  const orbitMaterials = useMemo(() => {
+    const make = (color: string, opacity: number) =>
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+    return { a: make(ORBIT_A_COLOR, ORBIT_A_OPACITY), b: make(ORBIT_B_COLOR, ORBIT_B_OPACITY) };
+  }, []);
+  useEffect(
+    () => () => {
+      orbitGeometry.dispose();
+      orbitMaterials.a.dispose();
+      orbitMaterials.b.dispose();
+    },
+    [orbitGeometry, orbitMaterials],
+  );
 
   // Vecteurs/positions réutilisés chaque frame — alloués une seule fois
   // (pas de `new THREE.Vector3()` par frame). Initialisées à l'angle de
@@ -265,6 +365,7 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
   const rigX = useRef(0);
   const rigZ = useRef(0);
   const rigScale = useRef(1);
+  const rigY = useRef(0);
   const filamentsRigX = useRef(0);
   const energy = useRef(0);
   const lastScrollY = useRef(0);
@@ -302,13 +403,28 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
       frames += 1;
       if (frames >= 3) {
         envReady.current = true;
+        // CS-H06 — sous frameloop="demand" (reduced-motion) aucune frame
+        // n'est planifiée toute seule : sans cette invalidation explicite,
+        // useFrame ne revoyait jamais envReady et les sphères restaient
+        // masquées. Appel unique, fini.
+        invalidate();
         return;
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [invalidate]);
+
+  // CS-H06 — reduced-motion : aucune boucle ; la pose statique ne suit le
+  // scroll (repositionnement non animé déjà prévu) que par invalidation
+  // ponctuelle à chaque événement de scroll.
+  useEffect(() => {
+    if (!reducedMotion) return;
+    const onScroll = () => invalidate();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [reducedMotion, invalidate]);
 
   // PROMPT_CLAUDE_CODE_BALL_GLB_3_CORPS_TAILLES_ORIGINALES.txt — geometry
   // + material extraits UNE SEULE FOIS de BALL.glb (cache useGLTF, un seul
@@ -324,16 +440,19 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
   // corps distincts par la matière et non par la couleur. Le matériau
   // d'origine du GLB (metalness 0.94 / roughness 0, miroir parfait) renvoyait
   // un paysage photographique ; il n'est plus utilisé ici.
+  // CS-H02 — NB : `envMapIntensity` (4e argument) n'a AUCUN effet ici (three
+  // r186 : scene.environmentIntensity l'écrase, test runtime CS-H02) ; valeurs
+  // conservées telles quelles, l'intensité d'env se règle sur <Environment>.
   const sphereMaterials = useMemo(() => {
     const make = (color: string, metalness: number, roughness: number, envMapIntensity: number) =>
       new THREE.MeshStandardMaterial({ color, metalness, roughness, envMapIntensity });
     return {
       // Soleil : masse principale, graphite légèrement chaud, reflets plus présents.
-      large: make("#4E525A", 0.92, 0.36, 3.3),
+      large: make("#7C818A", 0.92, 0.36, 3.3),
       // Terre : graphite neutre équilibré.
-      medium: make("#515760", 0.9, 0.36, 3.2),
+      medium: make("#80868F", 0.9, 0.36, 3.2),
       // Lune : plus froide, plus mate, un peu plus sombre.
-      small: make("#3A414A", 0.84, 0.5, 2.5),
+      small: make("#60666E", 0.84, 0.5, 2.5),
     };
   }, []);
   useEffect(
@@ -344,6 +463,42 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
     },
     [sphereMaterials],
   );
+  // CS-H02 — texture de bords adoucis pour les Lightformers (générée UNE
+  // seule fois, canvas 2D local, aucun asset réseau) : blanc au centre, fondu
+  // vers le noir sur les bords. L'environnement étant noir hors sources, le
+  // noir = « pas de lumière » : le reflet des softboxes devient une bande
+  // à contours progressifs au lieu d'une fenêtre à arêtes vives.
+  const softEdgeMap = useMemo(() => {
+    const size = 128;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const img = ctx.createImageData(size, size);
+      const smooth = (u: number) => {
+        const t = THREE.MathUtils.clamp(Math.min(u, 1 - u) / SOFT_EDGE, 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const v = Math.round(255 * smooth((x + 0.5) / size) * smooth((y + 0.5) / size));
+          const i = (y * size + x) * 4;
+          img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+          img.data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.NoColorSpace;
+    return texture;
+  }, []);
+  useEffect(() => () => softEdgeMap.dispose(), [softEdgeMap]);
+  // Remplissage d'environnement très faible et neutre (évite les noirs
+  // absolus sur les sphères) : couleur NEUTRAL atténuée, valeurs linéaires.
+  const envFillColor = useMemo(() => new THREE.Color(NEUTRAL_SECONDARY).multiplyScalar(ENV_FILL_INTENSITY), []);
+
   const largeBallScale = LARGE_RADIUS / ballRawRadius;
   const mediumBallScale = MEDIUM_RADIUS / ballRawRadius;
   const smallBallScale = SMALL_RADIUS / ballRawRadius;
@@ -436,7 +591,13 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
     const anchorX = heroAnchor ? (heroAnchor.fracX - 0.5) * state.viewport.width : state.viewport.width * RIGHT_FRACTION;
     const targetX = THREE.MathUtils.lerp(anchorX, 0, progress);
     const targetZ = THREE.MathUtils.lerp(0, -1.15, progress);
-    const targetScale = THREE.MathUtils.lerp(1, 0.82, progress);
+    // CS-H06 — cadrage grands écrans (voir FIT_REF_HEIGHT) : facteur d'échelle
+    // et remontée, estompés par le progress ; 1 et 0 à ≤ FIT_REF_HEIGHT.
+    const vh = state.size.height;
+    const fitScale = THREE.MathUtils.lerp(vh > FIT_REF_HEIGHT ? FIT_REF_HEIGHT / vh : 1, 1, progress);
+    const targetY =
+      vh > FIT_REF_HEIGHT ? ((FIT_SHIFT_UP * (vh - FIT_REF_HEIGHT) * state.viewport.height) / vh) * (1 - progress) : 0;
+    const targetScale = THREE.MathUtils.lerp(1, 0.82, progress) * fitScale;
     // V2 HERO 3D RÉDUCTION 20% — 0.8 en haut du Hero -> 1.0 une fois le
     // Hero défilé. À progress=1 ceci vaut exactement 1 : aucune section
     // suivante n'est affectée.
@@ -461,7 +622,7 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
       // (angle de référence = phase de départ de chaque orbite) plutôt que
       // les anciennes positions de base indépendantes — la relation
       // grosse/moyenne/petite reste lisible même figée.
-      rig.position.set(targetX, 0, targetZ);
+      rig.position.set(targetX, targetY, targetZ);
       rig.scale.setScalar(targetScale);
       filamentsRig.position.x = targetX;
 
@@ -486,6 +647,15 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
       if (smallMeshRef.current) {
         smallMeshRef.current.position.copy(smallPos.current);
         smallMeshRef.current.scale.setScalar(smallBallScale * heroFactor);
+      }
+      // CS-H03 — synchro des tracés (mêmes centres/rayons que ci-dessus).
+      if (orbitARef.current) {
+        orbitARef.current.position.copy(largePos.current);
+        orbitARef.current.scale.setScalar(MEDIUM_ORBIT_RADIUS * heroFactor);
+      }
+      if (orbitBRef.current) {
+        orbitBRef.current.position.copy(mediumPos.current);
+        orbitBRef.current.scale.setScalar(SMALL_ORBIT_RADIUS * heroFactor);
       }
       // Reveal — cette branche pose déjà TOUJOURS une position exacte
       // (jamais d'amorti), donc aucun "snap" supplémentaire n'est requis
@@ -516,14 +686,17 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
     // les frames suivantes reprennent l'amorti normal, à l'identique.
     if (justRevealing) {
       rigX.current = targetX;
+      rigY.current = targetY;
       rigZ.current = targetZ;
       rigScale.current = targetScale;
     } else {
       rigX.current = THREE.MathUtils.damp(rigX.current, targetX, RIG_LAMBDA, delta);
+      rigY.current = THREE.MathUtils.damp(rigY.current, targetY, RIG_LAMBDA, delta);
       rigZ.current = THREE.MathUtils.damp(rigZ.current, targetZ, RIG_LAMBDA, delta);
       rigScale.current = THREE.MathUtils.damp(rigScale.current, targetScale, RIG_LAMBDA, delta);
     }
     rig.position.x = rigX.current;
+    rig.position.y = rigY.current;
     rig.position.z = rigZ.current;
     rig.scale.setScalar(rigScale.current);
 
@@ -582,7 +755,40 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
     // donc la Terre continue de tourner autour du Soleil exactement pareil,
     // juste sur un cercle temporairement plus petit près du chargement). --
     const mediumRadius = MEDIUM_ORBIT_RADIUS * heroFactor * (1 + energy.current * ENERGY_ORBIT_BOOST);
-    orbitOffset(mediumRadius, t * MEDIUM_ORBIT_SPEED + MEDIUM_PHASE, MEDIUM_TILT_AXIS, MEDIUM_TILT_ANGLE, mediumOffsetVec.current);
+    const mediumNominalAngle = t * MEDIUM_ORBIT_SPEED + MEDIUM_PHASE;
+
+    // --- CS-H04 — décalage angulaire magnétique (Terre uniquement) ---------
+    // Tangente écran de l'orbite au point nominal de la Terre (méthode A),
+    // projection du vecteur Terre->curseur dessus, enveloppe de proximité en
+    // pixels, fondu au scroll (1-progress). Cible = 0 si pointeur
+    // inactif/non éligible : retour progressif à la trajectoire nominale.
+    let magTarget = 0;
+    if (pointerEnabled && pointerRef.current.active && progress < 1) {
+      rig.updateWorldMatrix(true, false);
+      const sw = state.size.width;
+      const sh = state.size.height;
+      projectEarthPoint(mediumNominalAngle, mediumRadius, largePos.current, rig, state.camera, sw, sh, _magLocal);
+      projectEarthPoint(mediumNominalAngle + MAG_EPS, mediumRadius, largePos.current, rig, state.camera, sw, sh, _magA);
+      projectEarthPoint(mediumNominalAngle - MAG_EPS, mediumRadius, largePos.current, rig, state.camera, sw, sh, _magB);
+      const tx = (_magA.x - _magB.x) / (2 * MAG_EPS);
+      const ty = (_magA.y - _magB.y) / (2 * MAG_EPS);
+      const tLen = Math.hypot(tx, ty); // px par rad
+      const dx = (pointerRef.current.x * 0.5 + 0.5) * sw - _magLocal.x;
+      const dy = (pointerRef.current.y * 0.5 + 0.5) * sh - _magLocal.y;
+      const dist = Math.hypot(dx, dy);
+      if (Number.isFinite(tLen) && Number.isFinite(dist) && tLen > 1e-3) {
+        const signedPull = THREE.MathUtils.clamp((dx * tx + dy * ty) / tLen / MAG_PULL_PX, -1, 1);
+        const proximity = 1 - smoothstep01(MAG_INNER_PX, MAG_OUTER_PX, dist);
+        const edgeOn = smoothstep01(MAG_TANGENT_MIN_PX / 2, MAG_TANGENT_MIN_PX * 2, tLen);
+        magTarget = signedPull * MAG_MAX_PHASE * proximity * edgeOn * (1 - progress);
+      }
+    }
+    const magDelta = Math.min(delta, MAG_MAX_DELTA);
+    const magNext = THREE.MathUtils.damp(magPhase.current, magTarget, MAG_LAMBDA, magDelta);
+    const magStep = MAG_MAX_RATE * magDelta;
+    magPhase.current += THREE.MathUtils.clamp(magNext - magPhase.current, -magStep, magStep);
+
+    orbitOffset(mediumRadius, mediumNominalAngle + magPhase.current, MEDIUM_TILT_AXIS, MEDIUM_TILT_ANGLE, mediumOffsetVec.current);
     mediumPos.current.copy(largePos.current).add(mediumOffsetVec.current);
 
     // --- CS-S6D — Sphère 3 (PETITE) : orbite la moyenne, hérite donc
@@ -635,6 +841,18 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
       smallMeshRef.current.scale.setScalar(smallBallScale * heroFactor);
     }
 
+    // CS-H03 — synchro des tracés, APRÈS la répulsion : centre = position
+    // réelle du parent cette frame ; échelle = rayon effectif déjà calculé
+    // (heroFactor × énergie). Aucune position de sphère n'est modifiée.
+    if (orbitARef.current) {
+      orbitARef.current.position.copy(largePos.current);
+      orbitARef.current.scale.setScalar(mediumRadius);
+    }
+    if (orbitBRef.current) {
+      orbitBRef.current.position.copy(mediumPos.current);
+      orbitBRef.current.scale.setScalar(smallRadius);
+    }
+
     // Reveal — déclenché ICI, après que le rig ET les 3 sphères ont déjà
     // reçu leur pose correcte pour cette frame (snap ci-dessus + positions
     // orbitales toujours exactes) : la première frame réellement peinte
@@ -669,11 +887,15 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
           fond : background={false}, canvas transparent inchangé). Grandes
           sources rectangulaires : reflets larges, sans détail identifiable. */}
       <Environment resolution={128} frames={1} background={false}>
-        <Lightformer form="rect" color={IVORY} intensity={6} position={[3, 3.4, 3]} scale={[6, 3.2, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" color={NEUTRAL_SECONDARY} intensity={4.5} position={[-4, 0.5, 2.5]} scale={[3.5, 5.5, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" color={EMBER} intensity={2.4} position={[3.6, -2.2, 2]} scale={[0.9, 3, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" color={IVORY} intensity={2} position={[0, 0.5, -4]} scale={[7, 1.2, 1]} />
-        <Lightformer form="rect" color={NEUTRAL_SECONDARY} intensity={2} position={[0, -3.2, 3]} scale={[7, 1.8, 1]} target={[0, 0, 0]} />
+        <mesh scale={60}>
+          <sphereGeometry args={[1, 24, 16]} />
+          <meshBasicMaterial color={envFillColor} side={THREE.BackSide} toneMapped={false} />
+        </mesh>
+        <Lightformer form="rect" map={softEdgeMap} color={IVORY} intensity={8} position={[3, 3.4, 3]} scale={[11, 3.4, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" map={softEdgeMap} color={NEUTRAL_SECONDARY} intensity={6} position={[-4, 0.5, 2.5]} scale={[3.4, 8.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" map={softEdgeMap} color={COPPER} intensity={6} position={[3.6, -2.2, 2]} scale={[1.5, 4.6, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" map={softEdgeMap} color={IVORY} intensity={4} position={[0, 0.5, -4]} scale={[11, 1.8, 1]} />
+        <Lightformer form="rect" map={softEdgeMap} color={NEUTRAL_SECONDARY} intensity={3.5} position={[0, -3.2, 3]} scale={[11, 2.6, 1]} target={[0, 0, 0]} />
       </Environment>
 
       {/* Filaments — géométrie générée ci-dessus (biais horizontal) ;
@@ -706,6 +928,9 @@ export default function HeroSpheres({ reducedMotion, pointerEnabled, pointerRef,
           ci-dessus) restent NON concernés, toujours visibles. */}
       <group ref={pointerGroupRef}>
       <group ref={rigRef} visible={revealed}>
+        {/* CS-H03 — tracés d'orbites (position/échelle pilotées dans useFrame). */}
+        <lineLoop ref={orbitARef} geometry={orbitGeometry} material={orbitMaterials.a} quaternion={ORBIT_A_QUATERNION} />
+        <lineLoop ref={orbitBRef} geometry={orbitGeometry} material={orbitMaterials.b} quaternion={ORBIT_B_QUATERNION} />
         {/* PROMPT_CLAUDE_CODE_BALL_GLB_3_CORPS_TAILLES_ORIGINALES.txt — les
             3 sphères procédurales (<sphereGeometry> + sphereMaterial,
             commentées ci-dessous chacune, jamais supprimées) sont

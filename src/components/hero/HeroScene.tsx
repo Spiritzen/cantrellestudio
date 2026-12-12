@@ -42,7 +42,7 @@
 // une caméra à FOV fixe, contrairement à X ; un ancrage Y basé sur le stage
 // a été testé puis abandonné, il rapprochait la composition du header).
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, type RootState } from "@react-three/fiber";
 import HeroSpheres from "./HeroSpheres";
 
 /** Ancre DOM → monde de la composition orbitale, mesurée sur
@@ -84,10 +84,17 @@ export default function HeroScene() {
   const [pointerEnabled, setPointerEnabled] = useState(false);
   // Réf plutôt que state : lue à chaque frame dans HeroSpheres, jamais
   // besoin de re-render React sur un mousemove.
-  const pointerRef = useRef({ x: 0, y: 0 });
+  // CS-H04 — `active` distingue « pointeur absent/hors fenêtre » de « pointeur
+  // au centre » (x=y=0 signifiait les deux) : requis par le magnétisme Terre.
+  const pointerRef = useRef({ x: 0, y: 0, active: false });
   // Ancrage responsive (V2 ANCRAGE ÉTAPE 2) — null jusqu'à la première
   // mesure (useLayoutEffect ci-dessous, avant le premier paint).
   const [heroAnchor, setHeroAnchor] = useState<HeroSphereAnchor | null>(null);
+  // CS-H06 — le stage passe en display:none sous 900 px (home.css) : après une
+  // hydratation desktop puis un redimensionnement vers mobile, la boucle
+  // "always" continuait de rendre un canvas invisible. false = stage masqué.
+  const [stageVisible, setStageVisible] = useState(true);
+  const storeRef = useRef<RootState | null>(null);
 
   // Mesure de l'ancrage — même stratégie que SitesPhoneScene.tsx (prompt
   // §2) : au montage + resize/ResizeObserver UNIQUEMENT, jamais sur scroll
@@ -105,6 +112,7 @@ export default function HeroScene() {
       pendingFrame = 0;
       const anchor = measureHeroAnchor(stage);
       if (anchor) setHeroAnchor(anchor);
+      setStageVisible(anchor !== null);
     };
     const scheduleMeasure = () => {
       if (pendingFrame) return;
@@ -157,28 +165,45 @@ export default function HeroScene() {
     const onPointerMove = (event: PointerEvent) => {
       pointerRef.current.x = (event.clientX / window.innerWidth) * 2 - 1;
       pointerRef.current.y = (event.clientY / window.innerHeight) * 2 - 1;
+      pointerRef.current.active = true;
     };
     // HOME ORBITAL V2 — retour à la pose neutre quand le pointeur quitte la
     // fenêtre (sinon la dernière position resterait appliquée).
     const onPointerLeave = () => {
       pointerRef.current.x = 0;
       pointerRef.current.y = 0;
+      pointerRef.current.active = false;
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerLeave);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
+      pointerRef.current.active = false;
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
     };
   }, [pointerEnabled]);
 
-  const frameloop = tabVisible && !reducedMotion ? "always" : "demand";
+  const frameloop = tabVisible && stageVisible && !reducedMotion ? "always" : "demand";
+
+  // CS-H06 — R3F ne reconfigure pas un Canvas dont le conteneur mesure 0×0
+  // (stage en display:none) : la prop `frameloop` n'y serait donc jamais
+  // appliquée. On pilote le store directement ; au retour du desktop, la
+  // prop (et ce même effet) reprennent la main sans double boucle.
+  useEffect(() => {
+    const state = storeRef.current;
+    if (!state) return;
+    if (state.frameloop !== frameloop) state.setFrameloop(frameloop);
+    if (frameloop === "always") state.invalidate();
+  }, [frameloop]);
 
   return (
     <div className="hero-scene" aria-hidden="true">
       <Canvas
         dpr={[1, 1.5]}
         frameloop={frameloop}
+        onCreated={(state) => {
+          storeRef.current = state;
+        }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         camera={{ fov: 34, position: [0, 0, 7] }}
       >
